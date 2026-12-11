@@ -15,7 +15,7 @@ class Production {
   public $metadata;
   public $versions;
   public $attachments;
-
+  
   public static function getById($productionId) {
     $espai = Espai::getInstance();
 
@@ -49,7 +49,7 @@ class Production {
     return $espai->baseUrl . 'webservice/attachments/first/fit/production/' . $productionId . '/Poster/' . $width . '/' . $height;
   }
 
-  private static function convertList($productionList) {
+  public static function convertList($productionList) {
     $result = [];
     foreach ($productionList as $e) {
       $result[] = self::of($e);

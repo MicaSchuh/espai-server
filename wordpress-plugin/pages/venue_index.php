@@ -6,17 +6,10 @@ $espai_title = 'Teilnehmende Kinos';
 
 <div class="espai-content">
   <h2>Veranstaltungsorte</h2>
-	
-	<p>
-		Tickets für alle KINOLINO-Veranstaltungen bitte direkt beim Veranstaltungsort kaufen.
-	</p>
 
   <?php if (empty($venues)) { ?>
     <p class="empty">Keine Veranstaltungsorte gefunden.</p>
   <?php } else {
-	// echo '<pre>';
-	// print_r($venues);
-	// echo '</pre>';
     // order by city
     $venueMap = [];
     foreach ($venues as $v) {

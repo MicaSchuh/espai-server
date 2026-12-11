@@ -17,7 +17,7 @@ class Hall {
     return self::convertList($hallList);
   }
 
-  private static function convertList($hallList) {
+  public static function convertList($hallList) {
     $result = [];
     foreach ($hallList as $e) {
       $result[] = self::of($e);

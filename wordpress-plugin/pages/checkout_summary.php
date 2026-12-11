@@ -19,6 +19,20 @@ if (isset($_POST['action'])) {
 
   if (!empty($_POST['newsletter'])) {
     $reservation->extras['Newsletter'] = "ja";
+    
+    $subscriber = [
+        'geschlecht' => '3', 
+        'vorname' => $reservation->givenName,
+        'nachname' => $reservation->surname,
+        'e_mail' => $reservation->email,
+        'schulform' => isset($reservation->extras['Schultyp']) ? $reservation->extras['Schultyp'] : '',
+        'telefon' => $reservation->phone, 
+        'ort' => $reservation->city,
+        'newsletter' => '3'
+    ];
+    
+    $civiClient = app\espai\wordpress\CiviCrmClient::fromConfig();
+    $civiClient->subscribeNewsletter($subscriber);
   }
 
   if (empty($errors)) {
@@ -27,7 +41,7 @@ if (isset($_POST['action'])) {
 
     if (empty($errors)) {
       \app\espai\wordpress\Reservation::send($reservation);
-      // unset($_SESSION['reservation']);
+      unset($_SESSION['reservation']);
 
       header('Location: ' . trailingslashit(get_home_url()) . 'buchen/danke');
       exit;
@@ -55,7 +69,7 @@ if (isset($_POST['action'])) {
   <?php if (!empty($event->childEvents) && !empty($reservation->childEvents)) { ?>
     <?php foreach ($event->childEvents as $child) { ?>
       <?php if (in_array($child->id, $reservation->childEvents)) { ?>
-        <div><?= $child->title ?> <?= !empty($child->version) ? ' (' . $child->version . ')' : '' ?></div>
+        <div><?= $child->title ?> <?= isset($child->version) && $child->version->name != '' ? ' (' . $child->version->name . ')' : '' ?></div>
         <div>Dauer: <?= $child->production->durationInMinutes ?> min.</div>
       <?php } ?>
     <?php } ?>

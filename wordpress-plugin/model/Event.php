@@ -55,6 +55,9 @@ class Event {
 
   public static function listFiltered($filter) {
     $espai = Espai::getInstance();
+    
+    var_dump($filter);
+    die();
 
     $httpClient = HttpClient::getInstance($espai->baseUrl, $espai->apiKey);
     $events = $httpClient->GET(
@@ -108,7 +111,7 @@ class Event {
     return self::convertList($events);
   }
 
-  private static function convertList($eventList) {
+  public static function convertList($eventList) {
     $result = [];
     foreach ($eventList as $e) {
       $result[] = self::of($e);

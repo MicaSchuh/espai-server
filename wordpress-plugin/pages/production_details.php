@@ -8,80 +8,85 @@ $espai_title = $production->title;
 $events = \app\espai\wordpress\Event::listForProduction($productionId);
 
 $espai = app\espai\wordpress\Espai::getInstance();
+
+$allowedMetaFields = ['Produktionsland', 'Produktionsjahr', 'Regie', 'Darsteller:innen', 'Buch', 
+    'Greta verfügbar', 'Schulform', 'Fächer', 'Themen', 'Genre', 'Trigger-Warnungen', 
+    'Auszeichnungen', 'Festivals', 'Klasse'];
+
+
 ?>
 
 <?php get_header(); ?>
 
 <div class="espai-content">
-<h2><?= $production->title ?></h2>
+  <h2><?= $production->title ?></h2>
 
-<!--
-<?php var_dump($production); ?>
--->
 
 <div class="grid">
   <div class="lg:col-4 md:col-3 col-12">
     <?php if (!empty($production->attachments['Poster'])) { ?>
       <img class="img-responsive" src="<?= trailingslashit($espai->baseUrl) ?>webservice/attachments/thumbnail/<?= $production->attachments['Poster'][0]->id ?>/datastream" alt="<?= esc_attr($production->attachments['Poster'][0]->caption) ?>" />
-  <div class="espai-copyright"><?= $production->attachments['Poster'][0]->copyright ?></div>
+      <div class="espai-copyright"><?= $production->attachments['Poster'][0]->copyright ?></div>
     <?php } ?>
   </div>
   <div class="lg:col-8 md:col-9 col-12">
     <?= $production->description ?>
+    
+    <div class="grid mt-3 mb-3">
+      <div class="col-4">
+        <div class="font-bold">Altersfreigabe</div>
+        <div>FSK <?= $production->rating ?></div>
+      </div>
+      <div class="col-4">
+        <div class="font-bold">Altersempfehlung</div>
+        <div><?= $production->recommendedAge ?> Jahre</div>
+      </div>
+      <div class="col-4">
+        <div class="font-bold">Laufzeit</div>
+        <div><?= $production->durationInMinutes ?> min.</div>
+      </div>
+    </div>
 
     <dl class="espai-production-meta">
 
-	  <?php foreach($production->metadata as $key => $value) { ?>
-      <?php if ($key !== "Viki-ID" && $value !== null && $value !== "" && !str_starts_with($value, "[")) { ?>
-	      <dt><?= $key ?></dt>
-	      <dd>
-          <?php
-            if ($value == "true" || $value == "false") {
-      	      echo $value == "true" ? 'ja' : 'nein';
-      		  } else {
-      	      echo $value;
-      		  }
-      		?>
-	      </dd>
+      <?php foreach($allowedMetaFields as $key) { ?>
+        <?php if (isset($production->metadata[$key])) { ?>
+          <?php $value = $production->metadata[$key]; ?>
+          <?php if ($value !== null && $value !== '' && $value !== '[]') { ?>
+            <dt><?= $key ?></dt>
+            <dd>
+              <?php
+                if ($value == "true" || $value == "false") {
+                  echo $value == "true" ? 'ja' : 'nein';
+                } else if (str_starts_with($value, '[')) {
+                  echo implode(', ', json_decode($value));
+                } else {
+                  echo $value;
+                }
+              ?>
+            </dd>
+          <?php } ?>
+        <?php } ?>
       <?php } ?>
-	  <?php } ?>
-	</dl>
-	<?php if (!empty($production->gretaAndStarks)) { ?>
-     <img class="greta" src="<?= trailingslashit(plugin_dir_url(ESPAI_PLUGIN)) ?>assets/greta-small.png" alt="Greta &amp; Stark Logo" />
-	<?php } ?>
+    </dl>
 
+    <div>
+      <?php
+        $attachCategories = ['externe Links', 'Downloads'];
+        foreach ($attachCategories as $ac) {
+          if (!empty($production->attachments[$ac])) {
+            echo '<div class="espai-attlist"><h3>' . $ac . '</h3>';
+            echo '<ul>';
+            foreach ($production->attachments[$ac] as $a) {
+              echo '<li><a href="' .esc_attr($a->location) .'" target="_blank">' . esc_html($a->caption) . '</a></li>';
+            }
+            echo '</ul>
+                </div>';
+          }
+        }
+      ?>
+    </div>
   </div>
-</div>
-
-<div class="grid">
-  <?php
-  $tagCategories = ['Genre', 'Themen', 'Trigger-Warnungen', 'Altersempfehlung'];
-  foreach ($tagCategories as $tc) {
-
-    if (!empty($production->tags[$tc])) {
-      echo '<div class="md:col-3 col-12">
-	  <h3>' . $tc . '</h3>'. join(", ", $production->tags[$tc]).
-	  '</div>';
-    }
-  }
-  ?>
-</div>
-
-<div>
-  <?php
-  $attachCategories = ['externe Links', 'Downloads'];
-  foreach ($attachCategories as $ac) {
-    if (!empty($production->attachments[$ac])) {
-      echo '<div class="espai-attlist"><h3>' . $ac . '</h3>';
-      echo '<ul>';
-      foreach ($production->attachments[$ac] as $a) {
-        echo '<li><a href="' .esc_attr($a->location) .'" target="_blank">' . esc_html($a->caption) . '</a></li>';
-      }
-      echo '</ul>
-	  </div>';
-    }
-  }
-  ?>
 </div>
 
 <?php if (!empty($production->attachments['Trailer'])) { ?>

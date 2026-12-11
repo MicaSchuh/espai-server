@@ -380,6 +380,7 @@ a.button:focus {
   text-align: left !important;
   margin-left:0;
 }
+
 .espai-content img.greta {
   height:70px;
   width:auto;
@@ -396,4 +397,173 @@ a.button:focus {
   margin:1em 0;
 }
 
+.espai-production-search {
+  position: relative;
+  hyphens: auto;
+}
 
+.espai-production-search #searchResult {
+  position: absolute;
+  top: -6rem;
+}
+
+@media(max-width: 770px) {
+  .espai-production-search #searchResult {
+    top: -8rem;
+  }
+}
+
+.espai-content fieldset {
+  border: none;
+  padding: 0;
+  margin-bottom: 2rem;
+}
+
+.espai-content legend {
+  margin-bottom: 0.5rem;
+  font-weight: bold;
+}
+
+.espai-content .espai-filter-stat input[type=number] {
+  width: 45%;
+}
+
+.espai-filter-facet ul {
+  list-style: none;
+  padding: 0 0.5rem;
+  max-height: 20rem;
+  overflow-y: auto;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  background: white;
+  box-shadow:
+    inset 0 8px 8px -8px rgba(0, 0, 0, 0.15),   
+    inset 0 -8px 8px -8px rgba(0, 0, 0, 0.15);;
+}
+
+.espai-filter-facet li {
+  position: relative;
+  padding: 0.5rem 0 0.5rem 2.75rem;
+}
+
+
+.espai-filter-facet input[type=checkbox] {
+  position: absolute;
+  top: calc(50% - 0.75rem);
+  left: 0;
+  width: 2rem;
+  height: 2rem;
+  vertical-align: middle;
+}
+
+.espai-filter-facet label {
+  line-height: 1.5rem;
+}
+
+.espai-production-search {
+  
+}
+
+.espai-production-search-result {
+  background: white;
+  border-radius: 5px;
+  margin-bottom: 1rem;
+  padding: 1rem;
+}
+
+.espai-content .espai-production-search-result img {
+  border-radius: 3px;
+}
+
+.espai-production-search-result .espai-production-city {
+  display: inline-block;
+  border: 2px solid var( --e-global-color-accent );
+  border-radius: 3px;
+  padding: 0.25rem 0.5rem;
+  margin-right: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.espai-production-search-result .espai-production-city:hover {
+  border-color: var( --e-global-color-text );
+}
+
+.espai-production-search-filters {
+  background: white;
+  border-radius: 5px;
+  padding: 1rem;
+}
+
+button.espai-production-filter-button {
+  display: none;
+}
+
+@media(max-width: 770px) {
+  button.espai-production-filter-button {
+    display: inline-block;
+  }
+
+  .espai-production-search-filters {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow-x: auto;
+    padding: 2rem 1rem;
+    z-index: 9999;
+  }
+  
+  .espai-production-search-filters-open {
+     display: block;
+  }
+}
+
+.espai-production-meta dt {
+  font-weight: bold;
+}
+
+.espai-production-meta dd {
+  padding: 0;
+  margin: 0 0 0.75rem 0;
+}
+
+.espai-initial-production-filter label {
+  margin-top: 1rem;
+}
+
+.espai-initial-production-filter select {
+  background: white;
+}
+
+.espai-initial-production-filter option {
+  font-size: 2rem;
+}
+
+.espai-event-table ul {
+	list-style: none;
+	margin: 0;
+	padding:0;
+}
+
+
+.espai-event-table li:before {
+	content: "+ ";
+}
+
+.espai-event-child-events {
+	list-style: none;
+	margin: 0;
+	padding:0;
+}
+
+.espai-event-child-events li {
+	padding: 0 0 0 2em;
+	position: relative;
+}
+
+.espai-event-child-events input {
+	position: absolute;
+	left: 0;
+	top: 0.4rem
+}

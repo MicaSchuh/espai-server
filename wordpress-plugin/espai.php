@@ -16,7 +16,6 @@ defined('ABSPATH') or die('Sorry, please don\'t try this.');
 
 define('ESPAI_BASE_PATH', __DIR__);
 define('ESPAI_PLUGIN', __FILE__);
-define('ESPAI_BASE_URL', "https://skwmanager.schulkinowoche.de/");
 
 require_once('HttpClient.php');
 
@@ -35,7 +34,21 @@ require_once('model/HallCapacity.php');
 require_once('model/Season.php');
 require_once('model/ProductionVersion.php');
 
+require_once('model/SearchFacetValue.php');
+require_once('model/SearchFacet.php');
+require_once('model/SearchStat.php');
+require_once('model/SearchQuery.php');
+require_once('model/EventSearchQuery.php');
+require_once('model/SearchResult.php');
+require_once('model/GroupedProductionResult.php');
+
 require_once('shortcodes/EventListShortcode.php');
+require_once('shortcodes/ProductionSearchList.php');
+require_once('shortcodes/InitialProductionFilter.php');
+
+require_once('newsletter/client.php');
+require_once('newsletter/shortcode.php');
+require_once('newsletter/webservice.php');
 
 class Espai {
 
@@ -61,9 +74,8 @@ class Espai {
 $espaiInstance = Espai::getInstance();
 
 $espaiInstance->baseUrl = ESPAI_BASE_URL;
-// $espaiInstance->baseUrl ="http://192.168.56.1:8080/espai/";
-$espaiInstance->seasonId = 6001;
-$espaiInstance->apiKey = "acaa7185-ad70-428c-abd7-32d39b617d79";
+$espaiInstance->seasonId = ESPAI_SEASON_ID;
+$espaiInstance->apiKey = ESPAI_API_KEY;
 
 class EspaiPlugin {
 
@@ -76,7 +88,12 @@ class EspaiPlugin {
 
     add_filter( 'document_title_parts', array(get_called_class(), 'register_title'));
 
-	EventListShortcode::init();
+    EventListShortcode::init();
+    ProductionSearchList::init();
+    InitialProductionFilter::init();
+    
+    CiviSignupShortcode::init();
+    CiviSignupEndpoint::init();
   }
 
   public static function activate() {

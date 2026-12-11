@@ -41,7 +41,7 @@ class Venue {
     return self::convertList($venues);
   }
 
-  private static function convertList($venueList) {
+  public static function convertList($venueList) {
     $result = [];
     foreach ($venueList as $e) {
       $result[] = self::of($e);

@@ -24,7 +24,7 @@ class EventListShortcode {
     }
 
     if (isset($args['venueid'])) {
-      $filter['venueId'] = $args['venuid'];
+      $filter['venueId'] = $args['venueid'];
     }
 
     if (isset($args['productionid'])) {
@@ -61,6 +61,7 @@ class EventListShortcode {
     <?php } else { ?>
           <?php $old_date = 'START'; ?>
           <?php foreach ($eventList as $event) { ?>
+            <?php if ((isset($_GET['city']) && $_GET['city'] !== $event->venue->city) || (isset($_GET['venue']) && $_GET['venue'] !== $event->venue->slug)) { continue; } ?>
             <?php if ($old_date != $event->date) { ?>
               <?php if ($old_date != 'START') { ?>
                   </tbody>
@@ -110,7 +111,7 @@ class EventListShortcode {
               <?php } ?>
               <?php if ($showVenue) { ?>
                 <td class="espai-event-venue"<?= $showProduction ? ' data-title="Ort:"' : '' ?>>
-                  <a href="<?= get_home_url() . '/orte/' . $event->venue->slug ?>"><?= $event->venue->name ?></a>
+                  <a href="<?= get_home_url() . '/orte/' . $event->venue->slug ?>"><?= $event->venue->name ?>, <?= $event->venue->city ?></a>
                   <?php if (!$showProduction) { ?>
                     <?php if ($event->eventSerial !== null) { ?>
                       <span class="espai-event-serial"><?= $event->eventSerial->name ?></span>

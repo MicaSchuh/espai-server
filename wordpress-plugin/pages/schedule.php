@@ -41,10 +41,6 @@ foreach ($events as $event) {
   <h2>
     Programm
   </h2>
-	
-	<p>
-		Tickets für alle KINOLINO-Veranstaltungen bitte direkt beim Veranstaltungsort kaufen.
-	</p>
 
   <?php foreach ($program as $key => $eventList) { ?>
     <?php $current_date = new \DateTimeImmutable($key); ?>
