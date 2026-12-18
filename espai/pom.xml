@@ -71,12 +71,6 @@
 
     <!-- Parsing and Writing data -->
     <dependency>
-      <groupId>org.jsoup</groupId>
-      <artifactId>jsoup</artifactId>
-      <version>1.16.2</version>
-    </dependency>
-
-    <dependency>
       <groupId>net.sf.supercsv</groupId>
       <artifactId>super-csv</artifactId>
       <version>2.4.0</version>
