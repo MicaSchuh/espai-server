@@ -9,7 +9,10 @@ class EventSearchQuery extends SearchQuery {
   public $maxDateTime;
   public $serial;
   public $productionType;
+  public $hidden = false;
+  public $reservable;
   public $status;
+  public $childEvents;
   
   public static function of($query) {
     $result = new EventSearchQuery();

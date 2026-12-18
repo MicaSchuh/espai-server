@@ -1,4 +1,10 @@
 <?php
+
+if (!isset($_SESSION['reservation'])) {
+  wp_redirect( home_url() );
+  exit;
+}
+
 $reservation = $_SESSION['reservation'];
 $espai_title = 'Adresse eingeben';
 

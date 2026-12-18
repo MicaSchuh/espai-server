@@ -49,6 +49,7 @@ class Reservation {
     $payload['givenName'] = $reservation->givenName;
     $payload['surname'] = $reservation->surname;
     $payload['address'] = $reservation->address;
+    $payload['postcode'] = $reservation->postcode;
     $payload['city'] = $reservation->city;
     $payload['phone'] = $reservation->phone;
     $payload['email'] = $reservation->email;

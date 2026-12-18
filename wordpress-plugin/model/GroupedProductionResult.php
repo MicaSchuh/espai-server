@@ -28,7 +28,7 @@ class GroupedProductionResult {
     $espai = Espai::getInstance();
 
     $httpClient = HttpClient::getInstance($espai->baseUrl, $espai->apiKey);
-       
+    
     $result = $httpClient->GET('/webservice/season/' . $espai->seasonId . '/productions/search/facets');
     
     return array_map(fn($f) => SearchFacet::of($f), $result);

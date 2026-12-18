@@ -7,6 +7,7 @@ class Production {
   public $id;
   public $productionType;
   public $title;
+  public $subtitle;
   public $description;
   public $durationInMinutes;
   public $rating;
@@ -73,7 +74,10 @@ class Production {
                 //  break;
                 default:
                   if (property_exists($metadata, 'value')) {
-                    $result->$key[$metadata->productionMetaField->label] = $metadata->value;
+                    $result->$key[$metadata->productionMetaField->name] = [
+                        'label' => $metadata->productionMetaField->label,
+                        'value' => $metadata->value
+                    ];
                   }
                   break;
               }

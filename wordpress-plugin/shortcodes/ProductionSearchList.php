@@ -14,14 +14,33 @@ class ProductionSearchList {
       return;
     }
     
+    $espai = Espai::getInstance();
+    $searchQuery = new EventSearchQuery();
+    
     $filter_params = [];
     foreach ($_GET as $name => $value) {
       $filter_params[$name] = $value;
     }
-
-    $espai = Espai::getInstance();
     
-    $searchQuery = new EventSearchQuery();
+    // shortcode args are lowercase, properties are camel case
+    foreach ($args as $akey => $avalue) {
+      foreach ($searchQuery as $qkey => $qvalue) {
+        if (strcasecmp($qkey, $akey) == 0) {
+          if (is_numeric($avalue)) {
+            $searchQuery->$qkey = (int) $avalue;
+          } else {
+            $searchQuery->$qkey = $avalue;
+          }
+          
+          break;
+        }
+      }
+      
+      if (str_starts_with($akey, "f_")) {
+        $filter_params[$akey] = $avalue;
+      }
+    }
+    
     $searchQuery->season = $espai->seasonId;
     foreach ($filter_params as $name => $value) {
       if (str_starts_with($name, "f_") && $value != NULL) {
@@ -43,7 +62,7 @@ class ProductionSearchList {
          $searchQuery->keyword = $value;
       }
     }
-    
+
     $groupedResult = GroupedProductionResult::search($searchQuery);
     
     ob_start();
@@ -158,7 +177,7 @@ class ProductionSearchList {
                   </a>
                 </h2>
 
-                <p><?= esc_html($g->production->metadata['Produktionsland']) ?>, <?= esc_html($g->production->metadata['Produktionsjahr']) ?>, Altersempfehlung: <?= esc_html($g->production->recommendedAge) ?> Jahre</p>
+                <p><?= self::get_short_description($g->production) ?></p>
 
                 <div>
                   <strong>läuft hier:</strong>
@@ -196,5 +215,33 @@ class ProductionSearchList {
 </script>
     
   <?php }
+  
+  static function get_short_description($production) {
+    
+    $templates = [
+        1 => "{productionCountry}, {productionYear}, Altersempfehlung: {recommendedAge} Jahre",
+        2 => "{subtitle}"
+    ];
+    
+    $result = $templates[$production->productionType->id];
+    
+    foreach ($production->metadata as $key => $value) {
+      
+      $replacement = $value['value'];
+      if (is_array($value['value'])) {
+        $replacement = explode(", ", $value['value']);
+      }
+      
+      $result = str_replace('{' . $key . '}', $replacement, $result);
+    }
+    
+    foreach ($production as $key => $value) {
+      if (is_string($value) || is_numeric($value)) {
+        $result = str_replace('{' . $key . '}', $value, $result);
+      } 
+    }
+    
+    return $result;
+  }
 
 }

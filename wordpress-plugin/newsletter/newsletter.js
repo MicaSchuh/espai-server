@@ -22,8 +22,7 @@
       method: 'POST',
       credentials: 'same-origin',
       headers: { 
-        'X-WP-Nonce': config.restNonce,
-        'Content-Type': 'application/x-www-form-urlencoded'
+        'X-WP-Nonce': config.restNonce
       },
       body: new FormData(form)
     })

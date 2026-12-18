@@ -1,4 +1,9 @@
 <?php
+if (!isset($_SESSION['reservation'])) {
+  wp_redirect( home_url() );
+  exit;
+}
+
 $reservation = $_SESSION['reservation'];
 $espai_title = 'Zusammenfassung der Reservierung';
 
@@ -20,12 +25,27 @@ if (isset($_POST['action'])) {
   if (!empty($_POST['newsletter'])) {
     $reservation->extras['Newsletter'] = "ja";
     
+    $schooltypeToCode = [
+        'Grundschule' => 22,
+        'Mittelschule/Realschule' => 23,
+        'Gesamtschule' => 24,
+        'Gymnasium' => 25,
+        'Berufsschule' => 26,
+        'Förderschule' => 27,
+        'Kita/Vorschule' => 29,
+        'Hort' => 30
+    ];
+
+     $schoolTypeCode = isset($schooltypeToCode[$reservation->extras['Schultyp']]) 
+             ? $schooltypeToCode[$reservation->extras['Schultyp']]
+             : 28;
+    
     $subscriber = [
         'geschlecht' => '3', 
         'vorname' => $reservation->givenName,
         'nachname' => $reservation->surname,
         'e_mail' => $reservation->email,
-        'schulform' => isset($reservation->extras['Schultyp']) ? $reservation->extras['Schultyp'] : '',
+        'schulform' => $schoolTypeCode,
         'telefon' => $reservation->phone, 
         'ort' => $reservation->city,
         'newsletter' => '3'

@@ -9,11 +9,9 @@ $events = \app\espai\wordpress\Event::listForProduction($productionId);
 
 $espai = app\espai\wordpress\Espai::getInstance();
 
-$allowedMetaFields = ['Produktionsland', 'Produktionsjahr', 'Regie', 'Darsteller:innen', 'Buch', 
-    'Greta verfügbar', 'Schulform', 'Fächer', 'Themen', 'Genre', 'Trigger-Warnungen', 
-    'Auszeichnungen', 'Festivals', 'Klasse'];
-
-
+$allowedMetaFields = ['productionCountry', 'productionYear', 'director', 'starring', 'book', 
+    'gretastarks', 'schooltype', 'subjects', 'topics', 'genres', 'triggerWarnings', 'awards',
+    'festivals', 'gradeLevel'];
 ?>
 
 <?php get_header(); ?>
@@ -51,17 +49,17 @@ $allowedMetaFields = ['Produktionsland', 'Produktionsjahr', 'Regie', 'Darsteller
 
       <?php foreach($allowedMetaFields as $key) { ?>
         <?php if (isset($production->metadata[$key])) { ?>
-          <?php $value = $production->metadata[$key]; ?>
-          <?php if ($value !== null && $value !== '' && $value !== '[]') { ?>
-            <dt><?= $key ?></dt>
+          <?php $meta = $production->metadata[$key]; ?>
+          <?php if ($meta['value'] !== null && $meta['value'] !== '' && $meta['value'] !== '[]') { ?>
+            <dt><?= $meta['label'] ?></dt>
             <dd>
               <?php
-                if ($value == "true" || $value == "false") {
-                  echo $value == "true" ? 'ja' : 'nein';
-                } else if (str_starts_with($value, '[')) {
-                  echo implode(', ', json_decode($value));
+                if ($meta['value'] == "true" || $meta['value'] == "false") {
+                  echo $meta['value'] == "true" ? 'ja' : 'nein';
+                } else if (str_starts_with($meta['value'], '[')) {
+                  echo implode(', ', json_decode($meta['value']));
                 } else {
-                  echo $value;
+                  echo $meta['value'];
                 }
               ?>
             </dd>

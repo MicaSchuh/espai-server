@@ -84,6 +84,7 @@ class HttpClient {
     curl_setopt($request, CURLOPT_HEADER, FALSE);
     curl_setopt($request, CURLOPT_HTTPHEADER, $header);
     curl_setopt($request, CURLOPT_RETURNTRANSFER, TRUE);
+    
     $response = json_decode(curl_exec($request));
 
     $this->cache[$requestUrl] = $response;
