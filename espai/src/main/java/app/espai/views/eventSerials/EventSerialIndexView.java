@@ -13,9 +13,10 @@ import app.espai.model.EventSerial;
 import app.espai.views.Dialog;
 import app.espai.views.SeasonContext;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.RequestScoped;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -31,13 +32,13 @@ import org.primefaces.event.SelectEvent;
 @RequestScoped
 public class EventSerialIndexView {
   
-  @EJB
+  @Inject
   private SeasonContext seasonContext;
   
-  @EJB
+  @Inject
   private EventSerials eventSerials;
   
-  @EJB
+  @Inject
   private Events events;
   
   private List<EventSerial> eventSerialList;
@@ -77,6 +78,7 @@ public class EventSerialIndexView {
             params);
   }
   
+  @Transactional
   public void delete(EventSerial serial) {
     eventSerials.delete(serial);
     init();

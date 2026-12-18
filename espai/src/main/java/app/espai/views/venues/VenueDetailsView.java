@@ -23,12 +23,13 @@ import app.espai.views.BaseView;
 import app.espai.views.Dialog;
 import app.espai.views.UserContext;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -48,25 +49,25 @@ import rocks.xprs.runtime.exceptions.ResourceNotFoundException;
 @RequestScoped
 public class VenueDetailsView extends BaseView {
 
-  @EJB
+  @Inject
   private UserContext userContext;
 
-  @EJB
+  @Inject
   private Venues venues;
 
-  @EJB
+  @Inject
   private VenueContacts venueContacts;
 
-  @EJB
+  @Inject
   private Attachments attachments;
 
-  @EJB
+  @Inject
   private Halls halls;
 
-  @EJB
+  @Inject
   private HallCapacities hallCapacities;
 
-  @EJB
+  @Inject
   private EventTicketPriceTemplates priceTemplates;
 
   private Venue venue;
@@ -105,7 +106,7 @@ public class VenueDetailsView extends BaseView {
     contactFilter.setOrderBy("familyName");
     contactFilter.setOrder(PageableFilter.Order.ASC);
     venueContactList = venueContacts.list(contactFilter).getItems();
-    venueContactList.sort(VenueContacts.DEFAULT_ORDER);
+    venueContactList.sort(VenueContact.DEFAULT_ORDER);
 
     HallFilter hallFilter = new HallFilter();
     hallFilter.setVenue(venue);
@@ -132,6 +133,7 @@ public class VenueDetailsView extends BaseView {
             params);
   }
 
+  @Transactional
   public void removeVenue() {
     venues.delete(venue);
     redirect("index.xhtml", "Spielstätte gelöscht", null, FacesMessage.SEVERITY_INFO);
@@ -156,6 +158,7 @@ public class VenueDetailsView extends BaseView {
             params);
   }
 
+  @Transactional
   public void removeContact(long contactId) {
     VenueContact contact = venueContacts.get(contactId);
     venueContacts.delete(contact);
@@ -183,6 +186,7 @@ public class VenueDetailsView extends BaseView {
             params);
   }
 
+  @Transactional
   public void removeHall(long hallId) {
     Hall hall = halls.get(hallId);
     halls.delete(hall);
@@ -211,6 +215,7 @@ public class VenueDetailsView extends BaseView {
             params);
   }
 
+  @Transactional
   public void removeHallCapacity(long seatCategoryId) {
     HallCapacity hallCapacity = hallCapacities.get(seatCategoryId);
     hallCapacities.delete(hallCapacity);
@@ -239,6 +244,7 @@ public class VenueDetailsView extends BaseView {
             params);
   }
 
+  @Transactional
   public void removePriceTemplate(long templateId) {
     EventTicketPriceTemplate priceTemplate = priceTemplates.get(templateId);
     priceTemplates.delete(priceTemplate);
@@ -268,6 +274,7 @@ public class VenueDetailsView extends BaseView {
             params);
   }
 
+  @Transactional
   public void removeImage(long attachmentId) {
     Attachment attachment = attachments.get(attachmentId);
     attachments.delete(attachment);

@@ -13,9 +13,10 @@ import app.espai.model.Agency;
 import app.espai.model.LicenseCondition;
 import app.espai.model.Production;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.RequestScoped;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.NotFoundException;
 import java.math.BigDecimal;
@@ -31,13 +32,13 @@ import rocks.xprs.types.Monetary;
 @RequestScoped
 public class LicenseConditionEditView {
   
-  @EJB
+  @Inject
   private Agencies agencies;
   
-  @EJB
+  @Inject
   private LicenseConditions licenses;
   
-  @EJB
+  @Inject
   private Productions productions;
   
   private LicenseCondition license;
@@ -87,6 +88,7 @@ public class LicenseConditionEditView {
     agencyList = agencies.list(agencyFilter).getItems();
   }
   
+  @Transactional
   public void save() {
     licenses.save(license);
     

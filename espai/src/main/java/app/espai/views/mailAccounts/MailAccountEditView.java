@@ -7,12 +7,13 @@ package app.espai.views.mailAccounts;
 import app.espai.dao.MailAccounts;
 import app.espai.model.MailAccount;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 import java.io.IOException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -25,7 +26,7 @@ import java.util.logging.Logger;
 @RequestScoped
 public class MailAccountEditView {
 
-  @EJB
+  @Inject
   private MailAccounts mailAccounts;
 
   private MailAccount mailAccount;
@@ -42,6 +43,7 @@ public class MailAccountEditView {
     }
   }
 
+  @Transactional
   public void save() {
     mailAccounts.save(mailAccount);
 

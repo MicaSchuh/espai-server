@@ -5,20 +5,20 @@
 package app.espai.dao;
 
 import app.espai.model.ApiUser;
-import jakarta.ejb.Stateless;
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Named;
+import jakarta.persistence.NoResultException;
 import jakarta.persistence.NonUniqueResultException;
 import jakarta.persistence.TypedQuery;
-import rocks.xprs.runtime.exceptions.ResourceNotFoundException;
 
 /**
  * DAO class for apiUser
  */
 @Named
-@Stateless
+@ApplicationScoped
 public class ApiUsers extends AbstractApiUsers {
 
-  public ApiUser getByToken(String token) throws ResourceNotFoundException {
+  public ApiUser getByToken(String token) {
 
     try {
       TypedQuery<ApiUser> query = em.createQuery(
@@ -28,8 +28,8 @@ public class ApiUsers extends AbstractApiUsers {
       query.setParameter("token", token);
 
       return query.getSingleResult();
-    } catch (NonUniqueResultException ex) {
-      throw new ResourceNotFoundException("Token not found.");
+    } catch (NonUniqueResultException | NoResultException ex) {
+      return null;
     }
   }
 

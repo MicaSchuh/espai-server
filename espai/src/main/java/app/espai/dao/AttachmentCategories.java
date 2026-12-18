@@ -5,14 +5,14 @@
 
 package app.espai.dao;
 
-import jakarta.ejb.Stateless;
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Named;
 
 /**
  * DAO class for attachmentCategory
  */
 @Named
-@Stateless
+@ApplicationScoped
 public class AttachmentCategories extends AbstractAttachmentCategories {
 
 }

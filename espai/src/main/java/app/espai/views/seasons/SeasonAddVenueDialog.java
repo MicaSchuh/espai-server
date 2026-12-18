@@ -8,11 +8,12 @@ import app.espai.model.Season;
 import app.espai.model.SeasonVenue;
 import app.espai.model.Venue;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
 import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.view.ViewScoped;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 import java.io.Serializable;
 import java.util.List;
 import org.primefaces.PrimeFaces;
@@ -25,13 +26,13 @@ import org.primefaces.PrimeFaces;
 @ViewScoped
 public class SeasonAddVenueDialog implements Serializable {
 
-  @EJB
+  @Inject
   private Seasons seasons;
 
-  @EJB
+  @Inject
   private Venues venues;
 
-  @EJB
+  @Inject
   private SeasonVenues seasonVenues;
 
   private Season season;
@@ -60,6 +61,7 @@ public class SeasonAddVenueDialog implements Serializable {
             .toList();
   }
 
+  @Transactional
   public void addSelected() {
     for (Venue v : selectedVenues) {
       SeasonVenue s = new SeasonVenue();

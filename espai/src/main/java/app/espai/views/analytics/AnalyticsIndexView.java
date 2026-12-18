@@ -10,7 +10,7 @@ import app.espai.model.ReservationSummary;
 import app.espai.views.SeasonContext;
 import app.espai.views.UserContext;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
+import jakarta.inject.Inject;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Named;
 import java.util.HashMap;
@@ -26,13 +26,13 @@ import rocks.xprs.runtime.exceptions.AccessDeniedException;
 @RequestScoped
 public class AnalyticsIndexView {
 
-  @EJB
+  @Inject
   private UserContext userContext;
 
-  @EJB
+  @Inject
   private SeasonContext seasonContext;
 
-  @EJB
+  @Inject
   private ReservationSummaries reservations;
 
   private List<CityStatistics> cityStatistics;

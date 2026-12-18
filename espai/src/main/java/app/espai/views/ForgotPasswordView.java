@@ -4,10 +4,11 @@ import app.espai.dao.GuiUsers;
 import app.espai.model.GuiUser;
 import app.espai.model.User;
 import app.espai.views.users.UserPasswordManager;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.faces.application.FacesMessage;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 
 /**
  *
@@ -17,14 +18,15 @@ import jakarta.inject.Named;
 @RequestScoped
 public class ForgotPasswordView extends BaseView {
 
-  @EJB
+  @Inject
   private GuiUsers users;
 
-  @EJB
+  @Inject
   private UserPasswordManager userPasswordManager;
 
   private String username;
 
+  @Transactional
   public void requestPassword() {
     User user = users.getByUsername(username);
     if (user != null && user instanceof GuiUser guiUser) {

@@ -5,14 +5,14 @@
 
 package app.espai.dao;
 
-import jakarta.ejb.Stateless;
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Named;
 
 /**
  * DAO class for reservationFormField
  */
 @Named
-@Stateless
+@ApplicationScoped
 public class ReservationFormFields extends AbstractReservationFormFields {
 
 }

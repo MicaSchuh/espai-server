@@ -4,7 +4,6 @@ package app.espai.dto;
 import app.espai.dao.LicenseConditions;
 import app.espai.model.LicenseCondition;
 import app.espai.sdk.model.LicenseConditionDTO;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import rocks.xprs.types.Monetary;
@@ -16,7 +15,7 @@ import rocks.xprs.types.Monetary;
 @ApplicationScoped
 public class LicenseConditionDTOConverter {
 
-  @EJB
+  @Inject
   private LicenseConditions licenses;
 
   @Inject

@@ -8,11 +8,12 @@ import app.espai.dao.EventSerials;
 import app.espai.dao.Seasons;
 import app.espai.model.EventSerial;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 import org.primefaces.PrimeFaces;
 
 /**
@@ -23,10 +24,10 @@ import org.primefaces.PrimeFaces;
 @RequestScoped
 public class EventSerialEditorView {
   
-  @EJB
+  @Inject
   private EventSerials eventSerials;
   
-  @EJB
+  @Inject
   private Seasons seasons;
   
   private EventSerial eventSerial;
@@ -50,6 +51,7 @@ public class EventSerialEditorView {
     }    
   }
   
+  @Transactional
   public void save() {
     eventSerials.save(eventSerial);
     

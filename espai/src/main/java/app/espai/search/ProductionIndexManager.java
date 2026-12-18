@@ -3,7 +3,7 @@ package app.espai.search;
 import app.espai.dao.ProductionMetaFields;
 import app.espai.dao.ProductionMetaValues;
 import app.espai.dao.Productions;
-import app.espai.events.ItemChangeEvent;
+import app.espai.events.ItemChangedEvent;
 import app.espai.filter.ProductionFilter;
 import app.espai.filter.ProductionMetaFieldFilter;
 import app.espai.filter.ProductionMetaValueFilter;
@@ -11,50 +11,47 @@ import app.espai.model.FieldType;
 import app.espai.model.Production;
 import app.espai.model.ProductionMetaField;
 import app.espai.model.ProductionMetaValue;
-import jakarta.ejb.EJB;
-import jakarta.ejb.Stateless;
-import jakarta.enterprise.event.Observes;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.ObservesAsync;
+import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
 import java.io.IOException;
-import java.util.AbstractMap;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.TimeUnit;
-import java.util.stream.Collectors;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.client.solrj.SolrServerException;
-import org.apache.solr.client.solrj.impl.HttpJdkSolrClient;
 import org.apache.solr.client.solrj.request.SolrQuery;
-import org.apache.solr.client.solrj.response.FacetField;
-import org.apache.solr.client.solrj.response.FacetField.Count;
 import org.apache.solr.client.solrj.response.QueryResponse;
 import org.apache.solr.client.solrj.util.ClientUtils;
 import org.apache.solr.common.SolrDocument;
 import org.apache.solr.common.SolrDocumentList;
 import org.apache.solr.common.SolrInputDocument;
 import org.apache.solr.common.params.CommonParams;
+import rocks.xprs.runtime.exceptions.ResourceNotFoundException;
 
 /**
  *
  * @author rborowski
  */
-@Stateless
-public class ProductionIndexManager {
+@ApplicationScoped
+public class ProductionIndexManager extends AbstractIndexManager<Production> {
 
   private List<FieldType> FULL_TEXT_TYPES = List.of(
           FieldType.MULTILINE, FieldType.RICHTEXT, FieldType.TEXT);
 
-  @EJB
+  @Inject
   private Productions productions;
 
-  @EJB
+  @Inject
   private ProductionMetaFields metaFields;
 
-  @EJB
+  @Inject
   private ProductionMetaValues metaValues;
 
-  private String collectionName = "productions";
-  private String allFields = "allFields_txt";
+  private final String collectionName = "productions";
+  private final String allFields = "allFields_txt";
 
   public SearchResult<Production> search(SearchQuery searchQuery) throws IOException {
     try (SolrClient client = connect()) {
@@ -135,69 +132,39 @@ public class ProductionIndexManager {
     }
   }
 
-  public void onProductionUpdated(@Observes ItemChangeEvent event) {
-
-    // ignore non production related events
-    if (!event.isInstanceOf(Production.class)) {
-      return;
-    }
+  @Transactional
+  public void onProductionUpdated(@ObservesAsync ItemChangedEvent event) {
 
     try {
-      // get meta values
-      Production production = (Production) event.getDataItem();
+      if (event.getType() == ItemChangedEvent.Type.DELETED
+              && event.isInstanceOf(Production.class)) {
 
-      // execute index changes
-      switch (event.getType()) {
-        case UPDATED:
-          update(production);
-          break;
-        case CREATED:
-          create(production);
-          break;
-        case DELETED:
-          delete(production);
-          break;
+        delete(event.getItem().getId());
+        return;
       }
+
+      // ignore non production related events
+      Production production = null;
+      if (event.isInstanceOf(ProductionMetaValue.class)) {
+        production = productions.get(((ProductionMetaValue) event.getItem()).getProduction().getId());
+      } else if (event.isInstanceOf(Production.class)) {
+        production = productions.get(event.getItem().getId());
+      }
+
+      if (production != null) {
+        upsert(production);
+      }
+
+    } catch (ResourceNotFoundException ex) {
+      // parent item already deleted
     } catch (IOException ex) {
-
+      Logger.getLogger(ProductionIndexManager.class.getName()).log(
+              Level.SEVERE, "Error updating production index.", ex);
     }
   }
 
-  private SolrClient connect() {
-    return new HttpJdkSolrClient.Builder("http://localhost:8983/solr")
-            .withConnectionTimeout(10000, TimeUnit.MILLISECONDS)
-            .withIdleTimeout(60000, TimeUnit.MILLISECONDS)
-            .build();
-  }
-
-  private void create(Production production) throws IOException {
-    try (SolrClient client = connect()) {
-      client.add(collectionName, convert(production));
-      client.commit(collectionName);
-    } catch (SolrServerException ex) {
-      throw new IOException(ex);
-    }
-  }
-
-  private void update(Production production) throws IOException {
-    try (SolrClient client = connect()) {
-      client.add(collectionName, convert(production));
-      client.commit(collectionName);
-    } catch (SolrServerException ex) {
-      throw new IOException(ex);
-    }
-  }
-
-  private void delete(Production production) throws IOException {
-    try (SolrClient client = connect()) {
-      client.deleteById(collectionName, String.valueOf(production.getId()));
-      client.commit(collectionName);
-    } catch (SolrServerException ex) {
-      throw new IOException(ex);
-    }
-  }
-
-  private SolrInputDocument convert(Production production) {
+  @Override
+  public SolrInputDocument convert(Production production) {
 
     // get meta values
     ProductionMetaValueFilter valueFilter = new ProductionMetaValueFilter();
@@ -245,6 +212,11 @@ public class ProductionIndexManager {
 
       if (field.getFieldType() == FieldType.TAG) {
         List<String> tags = (List<String>) v.getFormattedValue();
+
+        if (tags == null) {
+          continue;
+        }
+
         fulltextIndex.append(" ")
                 .append(String.join(" ", tags.toArray(new String[tags.size()])));
 
@@ -261,29 +233,6 @@ public class ProductionIndexManager {
     doc.setField(allFields, fulltextIndex.toString());
 
     return doc;
-  }
-
-  public String toFacetName(ProductionMetaField field) {
-    switch (field.getFieldType()) {
-      case BOOLEAN:
-        return field.getName() + "_b";
-      case DATE:
-      case DATETIME:
-        return field.getName() + "_dt";
-      case DECIMAL:
-        return field.getName() + "_f";
-      case INTEGER:
-        return field.getName() + "_i";
-      case MULTILINE:
-      case RICHTEXT:
-        return field.getName() + "_txt";
-      case TEXT:
-        return field.getName() + "_s";
-      case TAG:
-        return field.getName() + "_ss";
-      default:
-        return field.getName() + "_s";
-    }
   }
 
   private SearchResult convert(QueryResponse response, SearchQuery originalQuery) {
@@ -318,46 +267,28 @@ public class ProductionIndexManager {
       items.add(p);
     }
 
-    SearchQuery searchQuery = new SearchQuery();
-    result.setSearchQuery(searchQuery);
-    searchQuery.setKeyword(originalQuery.getKeyword());
-    searchQuery.setOffset(originalQuery.getOffset());
-    searchQuery.setLimit(originalQuery.getLimit());
-
-    List<SearchFacet> searchFacets = new LinkedList<>();
-    searchQuery.setFacets(searchFacets);
-
-    Map<String, List<String>> selectedFacets = originalQuery.getFacets().stream()
-            .map(f -> new AbstractMap.SimpleEntry<String, List<String>>(
-            f.getName(), f.getSelected()))
-            .collect(Collectors.toMap(m -> m.getKey(), m -> m.getValue()));
-
-    for (FacetField f : response.getFacetFields()) {
-      SearchFacet rf = new SearchFacet();
-      rf.setName(f.getName());
-      rf.setLabel(originalQuery.getFacets().stream()
-              .filter(of -> of.getName().equals(f.getName()))
-              .map(of -> of.getLabel())
-              .findFirst()
-              .get());
-      rf.setAvailable(new LinkedList<>());
-      rf.setSelected(new LinkedList<>());
-      for (Count c : f.getValues()) {
-        SearchFacetValue rv = new SearchFacetValue();
-        rv.setName(c.getName());
-        rv.setCount(c.getCount());
-        rf.getAvailable().add(rv);
-
-        if (selectedFacets.containsKey(f.getName())
-                && selectedFacets.get(f.getName()).contains(c.getName())) {
-          rf.getSelected().add(c.getName());
-        }
-      }
-
-      searchQuery.getFacets().add(rf);
-    }
+    SearchQuery updatedSearchQuery = new SearchQuery();
+    updateSearchQuery(response, originalQuery, updatedSearchQuery);
+    result.setSearchQuery(updatedSearchQuery);
 
     return result;
   }
 
+  private void upsert(Production production) throws IOException {
+    try (SolrClient client = connect()) {
+      client.add(collectionName, convert(production));
+      client.commit(collectionName);
+    } catch (SolrServerException ex) {
+      throw new IOException(ex);
+    }
+  }
+
+  private void delete(Long productionId) throws IOException {
+    try (SolrClient client = connect()) {
+      client.deleteById(collectionName, String.valueOf(productionId));
+      client.commit(collectionName);
+    } catch (SolrServerException ex) {
+      throw new IOException(ex);
+    }
+  }
 }

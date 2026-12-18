@@ -4,14 +4,14 @@
  */
 package app.espai.dao;
 
-import jakarta.ejb.Stateless;
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Named;
 
 /**
  * DAO class for seatCategory
  */
 @Named
-@Stateless
+@ApplicationScoped
 public class SeatCategories extends AbstractSeatCategories {
 
 }

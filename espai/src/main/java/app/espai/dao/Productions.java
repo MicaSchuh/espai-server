@@ -5,31 +5,50 @@
 
 package app.espai.dao;
 
+import app.espai.events.ItemChangedEvent;
 import app.espai.model.Production;
-import jakarta.ejb.Stateless;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Event;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
-import java.util.Comparator;
+import jakarta.transaction.Transactional;
+import rocks.xprs.runtime.db.DataItem;
 
 /**
  * DAO class for production
  */
 @Named
-@Stateless
+@ApplicationScoped
 public class Productions extends AbstractProductions {
 
-  public static final Comparator<Production> DEFAULT_ORDER = new Comparator<>() {
-    @Override
-    public int compare(Production o1, Production o2) {
-      if (o1 == null) {
-        return 1;
-      }
-
-      if (o2 == null) {
-        return -1;
-      }
-      return String.CASE_INSENSITIVE_ORDER.compare(
-              o1.getTitle(), o2.getTitle());
-    }
-  };
+  @Inject
+  private Event<ItemChangedEvent> itemChangeEvent;
+  
+  @Override
+  @Transactional
+  public Production save(Production production) {
+    
+    ItemChangedEvent.Type type = production.getId() == null 
+            ? ItemChangedEvent.Type.CREATED 
+            : ItemChangedEvent.Type.UPDATED;
+    
+    Production result = super.save(production);
+    
+    ItemChangedEvent changeEvent = new ItemChangedEvent(result, type);
+    itemChangeEvent.fire(changeEvent);
+    
+    return result;
+  }
+  
+  @Override
+  @Transactional
+  public void delete(DataItem value) {
+    ItemChangedEvent changeEvent = new ItemChangedEvent(
+            value, ItemChangedEvent.Type.DELETED);
+    
+    super.delete(value);
+    
+    itemChangeEvent.fire(changeEvent);
+  }
 
 }

@@ -16,6 +16,16 @@
     <welcome-file-list>
         <welcome-file>index.xhtml</welcome-file>
     </welcome-file-list>
+    
+    <!-- LEAK Logger -->
+    <filter>
+      <filter-name>TxLeakDetectorFilter</filter-name>
+      <filter-class>app.espai.TxLeakDetectorFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>TxLeakDetectorFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
 
     <!-- REDIRECT TO LOGIN PAGE -->
     <filter>
@@ -36,7 +46,7 @@
         <filter-name>WebserviceAuthFilter</filter-name>
         <url-pattern>/webservice/*</url-pattern>
     </filter-mapping>
-
+    
     <!-- AVAILABLE ROLES -->
     <security-role>
         <description>manager for a single venue</description>

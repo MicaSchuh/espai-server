@@ -5,15 +5,12 @@
 
 package app.espai.dao;
 
-import jakarta.ejb.Stateless;
-import jakarta.ejb.TransactionManagement;
-import jakarta.ejb.TransactionManagementType;
+import jakarta.enterprise.context.ApplicationScoped;
 
 /**
  * DAO class for productionTag
  */
-@Stateless
-@TransactionManagement(TransactionManagementType.CONTAINER)
+@ApplicationScoped
 public class ProductionTags extends AbstractProductionTags {
 
 }

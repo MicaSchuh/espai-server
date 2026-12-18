@@ -2,12 +2,12 @@ package app.espai.converter;
 
 import app.espai.dao.EventSerials;
 import app.espai.model.EventSerial;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.faces.component.UIComponent;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.convert.Converter;
 import jakarta.faces.convert.FacesConverter;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import rocks.xprs.runtime.exceptions.ResourceNotFoundException;
 
@@ -17,14 +17,14 @@ import rocks.xprs.runtime.exceptions.ResourceNotFoundException;
  */
 @Named
 @ApplicationScoped
-@FacesConverter(forClass = EventSerial.class)
-public class EventSerialConverter implements Converter {
+@FacesConverter(forClass = EventSerial.class, managed = true)
+public class EventSerialConverter implements Converter<EventSerial> {
 
-  @EJB
+  @Inject
   private EventSerials eventSerials;
 
   @Override
-  public Object getAsObject(FacesContext fc, UIComponent uic, String string) {
+  public EventSerial getAsObject(FacesContext fc, UIComponent uic, String string) {
     try {
       if (string == null || !string.matches("\\d+")) {
         return null;
@@ -37,7 +37,7 @@ public class EventSerialConverter implements Converter {
   }
 
   @Override
-  public String getAsString(FacesContext fc, UIComponent uic, Object t) {
+  public String getAsString(FacesContext fc, UIComponent uic, EventSerial t) {
     if (t == null) {
       return null;
     }

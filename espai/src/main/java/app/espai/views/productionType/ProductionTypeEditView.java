@@ -16,6 +16,7 @@ import jakarta.faces.application.FacesMessage;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 import jakarta.ws.rs.NotFoundException;
 import java.io.Serializable;
 import java.util.List;
@@ -60,6 +61,7 @@ public class ProductionTypeEditView extends BaseView implements Serializable {
     }
   }
   
+  @Transactional
   public void save() {
     type = types.save(type);
     redirect(String.format("editor.xhtml?productionTypeId=%d", type.getId()), 
@@ -68,6 +70,7 @@ public class ProductionTypeEditView extends BaseView implements Serializable {
             FacesMessage.SEVERITY_INFO);
   }
   
+  @Transactional
   public void deleteField(Long fieldId) {
     ProductionMetaField field = fields.get(fieldId);
     if (field != null) {

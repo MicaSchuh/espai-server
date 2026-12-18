@@ -18,35 +18,37 @@ import app.espai.model.Season;
 import app.espai.model.SeasonPriceTemplate;
 import app.espai.model.SeasonProduction;
 import app.espai.model.SeasonVenue;
-import jakarta.ejb.EJB;
-import jakarta.ejb.Stateless;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 
 /**
  * DAO class for season
  */
 @Named
-@Stateless
+@ApplicationScoped
 public class Seasons extends AbstractSeasons {
   
-  @EJB
+  @Inject
   private EventSerials eventSerials;
   
-  @EJB
+  @Inject
   private SeasonPriceTemplates priceTemplates;
   
-  @EJB
+  @Inject
   private SeasonVenues seasonVenues;
   
-  @EJB
+  @Inject
   private SeasonProductions seasonProductions;
   
-  @EJB
+  @Inject
   private MailTemplates mailTemplates;
   
-  @EJB
+  @Inject
   private Events events;
   
+  @Transactional
   public void delete(Season season) {
     
     EventSerialFilter serialFilter = new EventSerialFilter();

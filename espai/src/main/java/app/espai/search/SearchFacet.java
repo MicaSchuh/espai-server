@@ -1,8 +1,10 @@
 
 package app.espai.search;
 
+import app.espai.model.FieldType;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Objects;
 
 /**
  *
@@ -12,6 +14,7 @@ public class SearchFacet {
 
   private String name;
   private String label;
+  private FieldType fieldType;
   private List<SearchFacetValue> available = new LinkedList<>();
   private List<String> selected = new LinkedList<>();
 
@@ -45,6 +48,20 @@ public class SearchFacet {
   }
 
   /**
+   * @return the fieldType
+   */
+  public FieldType getFieldType() {
+    return fieldType;
+  }
+
+  /**
+   * @param fieldType the fieldType to set
+   */
+  public void setFieldType(FieldType fieldType) {
+    this.fieldType = fieldType;
+  }
+
+  /**
    * @return the available
    */
   public List<SearchFacetValue> getAvailable() {
@@ -72,5 +89,20 @@ public class SearchFacet {
     this.selected = selected;
   }
   //</editor-fold>
+  
+  @Override
+  public boolean equals(Object o) {
+    return o != null 
+            && o instanceof SearchFacet f 
+            && f.getName() != null 
+            && Objects.equals(f.getName(), name);
+  }
+
+  @Override
+  public int hashCode() {
+    int hash = 7;
+    hash = 61 * hash + Objects.hashCode(this.name);
+    return hash;
+  }
 
 }

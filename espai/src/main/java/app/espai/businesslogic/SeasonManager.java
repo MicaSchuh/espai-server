@@ -15,9 +15,10 @@ import app.espai.model.EventSerial;
 import app.espai.model.MailTemplate;
 import app.espai.model.Season;
 import app.espai.model.SeasonPriceTemplate;
-import jakarta.ejb.EJB;
-import jakarta.enterprise.context.RequestScoped;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 import java.util.List;
 
 /**
@@ -25,22 +26,23 @@ import java.util.List;
  * @author rborowski
  */
 @Named
-@RequestScoped
+@ApplicationScoped
 public class SeasonManager {
   
-  @EJB
+  @Inject
   private Seasons seasons;
 
-  @EJB
+  @Inject
   private SeasonPriceTemplates priceTemplates;
   
   
-  @EJB
+  @Inject
   private EventSerials eventSerials;
   
-  @EJB
+  @Inject
   private MailTemplates mailTemplates;
   
+  @Transactional
   public Season createFromTemplate(Season newSeason, Season template) {
     
     newSeason.setMailAccount(template.getMailAccount());

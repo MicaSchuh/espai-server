@@ -20,9 +20,9 @@ import app.espai.model.ReservationStatus;
 import app.espai.model.ReservationTicket;
 import app.espai.sdk.model.ReservationDTO;
 import app.espai.sdk.model.ReservationFormDTO;
-import jakarta.ejb.EJB;
-import jakarta.ejb.Stateless;
+import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import java.util.LinkedList;
@@ -35,26 +35,26 @@ import rocks.xprs.runtime.exceptions.ResourceNotFoundException;
  *
  * @author rborowski
  */
-@Stateless
+@RequestScoped
 @Path("reservations")
 public class ReservationWebservice {
 
-  @EJB
+  @Inject
   private Events events;
 
-  @EJB
+  @Inject
   private Reservations reservations;
 
-  @EJB
+  @Inject
   private ReservationExtras extras;
 
-  @EJB
+  @Inject
   private ReservationTickets reservationTickets;
 
-  @EJB
+  @Inject
   private EventTicketPrices ticketPrices;
 
-  @EJB
+  @Inject
   private ReservationFormFields reservationFormFields;
 
   @Inject
@@ -162,6 +162,7 @@ public class ReservationWebservice {
 
   @POST
   @Path("submit")
+  @Transactional
   public Boolean submit(ReservationDTO reservationDTO) {
 
     if (!validate(reservationDTO).isEmpty()) {

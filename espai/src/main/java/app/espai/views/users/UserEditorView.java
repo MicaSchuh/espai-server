@@ -13,12 +13,13 @@ import app.espai.model.UserRole;
 import app.espai.model.Venue;
 import app.espai.views.BaseView;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.view.ViewScoped;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 import java.io.Serializable;
 import java.util.LinkedList;
 import java.util.List;
@@ -32,16 +33,16 @@ import java.util.UUID;
 @ViewScoped
 public class UserEditorView extends BaseView implements Serializable {
 
-  @EJB
+  @Inject
   private Users users;
 
-  @EJB
+  @Inject
   private AccessRights accessRights;
 
-  @EJB
+  @Inject
   private Venues venues;
 
-  @EJB
+  @Inject
   private UserPasswordManager userPasswordManager;
 
   private GuiUser guiUser;
@@ -78,13 +79,14 @@ public class UserEditorView extends BaseView implements Serializable {
     }
 
     venueList = venues.list().getItems();
-    venueList.sort(Venues.DEFAULT_ORDER);
+    venueList.sort(Venue.DEFAULT_ORDER);
   }
 
   public void addAccessRight() {
     accessRightList.add(new AccessRight());
   }
 
+  @Transactional
   public void removeAccessRight(int index) {
     if (index >= 0 && index < accessRightList.size()) {
       AccessRight r = accessRightList.get(index);
@@ -95,6 +97,7 @@ public class UserEditorView extends BaseView implements Serializable {
     }
   }
 
+  @Transactional
   public void save() {
 
     User user = null;
@@ -120,6 +123,7 @@ public class UserEditorView extends BaseView implements Serializable {
             FacesMessage.SEVERITY_INFO);
   }
 
+  @Transactional
   public void delete() {
     users.delete(guiUser);
     redirect("index.xhtml",
@@ -128,6 +132,7 @@ public class UserEditorView extends BaseView implements Serializable {
             FacesMessage.SEVERITY_INFO);
   }
 
+  @Transactional
   public void resetPassword() {
     userPasswordManager.resetPassword(guiUser);
   }

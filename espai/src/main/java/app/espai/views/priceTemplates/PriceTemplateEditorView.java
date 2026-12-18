@@ -18,11 +18,12 @@ import app.espai.model.PriceCategory;
 import app.espai.model.SeatCategory;
 import app.espai.model.Venue;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
 import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.view.ViewScoped;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Collections;
@@ -38,19 +39,19 @@ import rocks.xprs.types.Monetary;
 @ViewScoped
 public class PriceTemplateEditorView implements Serializable {
 
-  @EJB
+  @Inject
   private EventTicketPriceTemplates priceTemplates;
 
-  @EJB
+  @Inject
   private Venues venues;
 
-  @EJB
+  @Inject
   private Halls halls;
 
-  @EJB
+  @Inject
   private PriceCategories priceCategories;
 
-  @EJB
+  @Inject
   private HallCapacities hallCapacities;
 
   private Venue venue;
@@ -99,6 +100,7 @@ public class PriceTemplateEditorView implements Serializable {
             .toList();
   }
 
+  @Transactional
   public void save() {
     priceTemplate.setVenue(venue);
     priceTemplates.save(priceTemplate);

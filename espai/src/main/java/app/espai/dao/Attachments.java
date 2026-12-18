@@ -7,9 +7,10 @@ package app.espai.dao;
 
 import app.espai.MediaManager;
 import app.espai.model.Attachment;
-import jakarta.ejb.EJB;
-import jakarta.ejb.Stateless;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 import java.io.IOException;
 import java.io.InputStream;
 
@@ -17,12 +18,13 @@ import java.io.InputStream;
  * DAO class for attachment
  */
 @Named
-@Stateless
+@ApplicationScoped
 public class Attachments extends AbstractAttachments {
 
-  @EJB
+  @Inject
   private MediaManager mediaManager;
 
+  
   public void setDataStream(Attachment attachment, InputStream inputStream) throws IOException {
     mediaManager.save(attachment, inputStream);
   }
@@ -43,6 +45,7 @@ public class Attachments extends AbstractAttachments {
     return mediaManager.getCropped(attachment, width, height);
   }
 
+  @Transactional
   public void delete(Attachment attachment) {
     mediaManager.delete(attachment);
     super.delete(attachment);

@@ -199,24 +199,41 @@ body.dialog {
 
 .filter-options {
   list-style: none;
-  margin: 0;
+  margin: 1rem 0;
   padding: 0;
 }
 
 .filter-options li {
-  padding: 0.5rem 0;
+  padding: 0.75rem 0 0.75rem 2.75rem;
+  position: relative;
 }
 
 .filter-options input[type=checkbox] {
+  position: absolute;
+  left: 0;
+  top: 0.1rem;
   appearance: none;
-  width: 24px;
-  height: 24px;
+  width: 2rem;
+  height: 2rem;
   border: 2px solid #ced4da;
   border-radius: 3px;
   vertical-align: middle;
 }
 
-.filter-options input[type=checkbox]:checked {
+.filter-options input[type=radio] {
+  position: absolute;
+  left: 0;
+  top: 0.1rem;
+  appearance: none;
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid #ced4da;
+  border-radius: 1rem;
+  vertical-align: middle;
+}
+
+.filter-options input[type=checkbox]:checked,
+.filter-options input[type=radio]:checked{
   background: #2196f3;
   border-color: #2196f3;
 }
@@ -225,8 +242,9 @@ body.dialog {
   display: inline-block;
   content: "";
   color: white;
+  font-size: 1.25rem;
   font-family: "primeicons";
-  padding: 2px 4px;
+  padding: 4px 4px;
 }
 
 .search-facet {
@@ -240,4 +258,10 @@ body.dialog {
   overflow: auto;
   border-radius: 3px;
   background: white;
+}
+
+@media(max-width: 600px) {
+  .ui-card-content .ui-datatable table {
+    width: unset;
+  }
 }

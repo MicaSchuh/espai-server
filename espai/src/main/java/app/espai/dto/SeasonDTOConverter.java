@@ -4,8 +4,8 @@ package app.espai.dto;
 import app.espai.dao.Seasons;
 import app.espai.model.Season;
 import app.espai.sdk.model.SeasonDTO;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 
 /**
  *
@@ -14,7 +14,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 @ApplicationScoped
 public class SeasonDTOConverter {
 
-  @EJB
+  @Inject
   private Seasons seasons;
 
   public SeasonDTO toDTO(Season season) {

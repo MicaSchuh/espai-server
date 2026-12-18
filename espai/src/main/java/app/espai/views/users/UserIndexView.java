@@ -3,7 +3,7 @@ package app.espai.views.users;
 import app.espai.dao.Users;
 import app.espai.model.User;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
+import jakarta.inject.Inject;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Named;
 import java.util.List;
@@ -16,7 +16,7 @@ import java.util.List;
 @RequestScoped
 public class UserIndexView {
 
-  @EJB
+  @Inject
   private Users users;
 
   private List<? extends User> userList;

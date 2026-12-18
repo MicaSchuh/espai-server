@@ -6,11 +6,12 @@ import app.espai.model.MailTemplate;
 import app.espai.model.Season;
 import app.espai.views.SeasonContext;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 import java.io.IOException;
 import java.util.List;
 import java.util.logging.Level;
@@ -24,10 +25,10 @@ import java.util.logging.Logger;
 @RequestScoped
 public class MailTemplateIndexView {
 
-  @EJB
+  @Inject
   private SeasonContext seasonContext;
 
-  @EJB
+  @Inject
   private MailTemplates mailTemplates;
 
   private MailTemplate selectedGlobalTemplate;
@@ -60,6 +61,7 @@ public class MailTemplateIndexView {
             .toList());
   }
 
+  @Transactional
   public void addTemplate() {
     MailTemplate result = selectedGlobalTemplate.duplicate();
     result.setSeason(seasonContext.getCurrentSeason());
@@ -79,6 +81,7 @@ public class MailTemplateIndexView {
     }
   }
 
+  @Transactional
   public void addAllTemplates() {
     for (MailTemplate t : selectableGlobalTemplates) {
       MailTemplate result = t.duplicate();

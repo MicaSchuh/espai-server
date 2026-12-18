@@ -5,11 +5,12 @@ import app.espai.dao.Venues;
 import app.espai.model.Venue;
 import app.espai.model.VenueContact;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 import org.primefaces.PrimeFaces;
 import rocks.xprs.runtime.exceptions.InvalidDataException;
 import rocks.xprs.runtime.exceptions.ResourceNotFoundException;
@@ -22,10 +23,10 @@ import rocks.xprs.runtime.exceptions.ResourceNotFoundException;
 @RequestScoped
 public class VenueContactEditorView {
 
-  @EJB
+  @Inject
   private Venues venues;
 
-  @EJB
+  @Inject
   private VenueContacts contacts;
 
   private VenueContact contact;
@@ -54,6 +55,7 @@ public class VenueContactEditorView {
     }
   }
 
+  @Transactional
   public void save() {
     contact = contacts.save(contact);
     PrimeFaces.current().dialog().closeDynamic(contact);

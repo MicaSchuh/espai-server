@@ -20,8 +20,7 @@ import app.espai.model.Season;
 import app.espai.sdk.model.EventRequestDTO;
 import app.espai.sdk.model.ValidationError;
 import app.espai.sdk.model.ValidationErrorList;
-import jakarta.ejb.EJB;
-import jakarta.ejb.Stateless;
+import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
@@ -40,41 +39,41 @@ import java.util.List;
  *
  * @author rborowski
  */
-@Stateless
+@RequestScoped
 @Path("season/{seasonId}/requestEvent")
 public class EventRequestWebservice {
 
-  @EJB
+  @Inject
   private Seasons seasons;
 
-  @EJB
+  @Inject
   private Events events;
 
-  @EJB
+  @Inject
   private Venues venues;
 
-  @EJB
+  @Inject
   private Halls halls;
 
-  @EJB
+  @Inject
   private ProductionVersions versions;
 
-  @EJB
+  @Inject
   private SeasonVenueProductions venueProductions;
 
-  @EJB
+  @Inject
   private Reservations reservations;
 
-  @EJB
+  @Inject
   private ReservationExtras extras;
 
-  @EJB
+  @Inject
   private ReservationTickets tickets;
 
-  @EJB
+  @Inject
   private SeasonPriceTemplates priceTemplates;
 
-  @EJB
+  @Inject
   private HallCapacities hallCapacities;
 
   @Inject

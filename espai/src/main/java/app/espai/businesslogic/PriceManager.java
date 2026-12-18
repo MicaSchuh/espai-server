@@ -12,8 +12,8 @@ import app.espai.model.Event;
 import app.espai.model.EventTicketPrice;
 import app.espai.model.EventTicketPriceTemplate;
 import app.espai.model.HallCapacity;
-import jakarta.ejb.EJB;
-import jakarta.ejb.Stateless;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -21,13 +21,13 @@ import java.util.List;
  *
  * @author rborowski
  */
-@Stateless
+@ApplicationScoped
 public class PriceManager {
 
-  @EJB
+  @Inject
   private HallCapacities hallCapacities;
 
-  @EJB
+  @Inject
   private EventTicketPriceTemplates priceTemplates;
 
   public List<EventTicketPrice> getPrices(Event event) {

@@ -11,10 +11,11 @@ import app.espai.model.ReservationForm;
 import app.espai.model.ReservationFormField;
 import app.espai.views.BaseView;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.view.ViewScoped;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.NotFoundException;
 import java.io.Serializable;
@@ -27,10 +28,10 @@ import java.io.Serializable;
 @ViewScoped
 public class ReservationFormFieldEditorView extends BaseView implements Serializable {
   
-  @EJB
+  @Inject
   private ReservationForms forms;
   
-  @EJB
+  @Inject
   private ReservationFormFields formFields;
   
   private ReservationForm form;
@@ -62,6 +63,7 @@ public class ReservationFormFieldEditorView extends BaseView implements Serializ
     }
   }
   
+  @Transactional
   public void save() {
     field = formFields.save(field);
     

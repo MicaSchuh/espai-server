@@ -6,7 +6,6 @@ import app.espai.filter.ProductionMetaFieldFilter;
 import app.espai.model.ProductionMetaField;
 import app.espai.model.ProductionType;
 import app.espai.sdk.model.ProductionTypeDTO;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.util.List;
@@ -18,10 +17,10 @@ import java.util.List;
 @ApplicationScoped
 public class ProductionTypeDTOConverter {
 
-  @EJB
+  @Inject
   private ProductionTypes types;
 
-  @EJB
+  @Inject
   private ProductionMetaFields fields;
 
   @Inject

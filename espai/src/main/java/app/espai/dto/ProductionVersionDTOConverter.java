@@ -5,8 +5,8 @@ import app.espai.dao.ProductionVersions;
 import app.espai.model.Production;
 import app.espai.model.ProductionVersion;
 import app.espai.sdk.model.ProductionVersionDTO;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 
 /**
  *
@@ -15,7 +15,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 @ApplicationScoped
 public class ProductionVersionDTOConverter {
 
-  @EJB
+  @Inject
   private ProductionVersions versions;
 
   public ProductionVersionDTO toDTO(ProductionVersion version) {

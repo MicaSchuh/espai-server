@@ -7,7 +7,7 @@ package app.espai.dao;
 
 import app.espai.model.Production;
 import app.espai.model.Season;
-import jakarta.ejb.Stateless;
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Named;
 import jakarta.persistence.TypedQuery;
 import java.util.List;
@@ -16,7 +16,7 @@ import java.util.List;
  * DAO class for seasonProduction
  */
 @Named
-@Stateless
+@ApplicationScoped
 public class SeasonProductions extends AbstractSeasonProductions {
 
   public List<Production> getProductions(Season season) {

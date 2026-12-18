@@ -14,7 +14,6 @@ import app.espai.model.Production;
 import app.espai.model.ProductionMetaValue;
 import app.espai.model.ProductionVersion;
 import app.espai.sdk.model.ProductionDTO;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.util.List;
@@ -26,19 +25,19 @@ import java.util.List;
 @ApplicationScoped
 public class ProductionDTOConverter {
 
-  @EJB
+  @Inject
   private Attachments attachments;
 
-  @EJB
+  @Inject
   private Productions productions;
 
-  @EJB
+  @Inject
   private ProductionMetaValues metaValues;
 
-  @EJB
+  @Inject
   private ProductionVersions versions;
 
-  @EJB
+  @Inject
   private LicenseConditions licenses;
 
   @Inject

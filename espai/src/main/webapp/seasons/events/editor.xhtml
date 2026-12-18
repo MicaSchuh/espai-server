@@ -21,29 +21,82 @@
 
       <p:card>
         <div class="ui-fluid">
-          <c:if test="#{eventEditorView.event.parentEvent == null}">
-            <div class="flex flex-row flex-wrap">
-              <div class="field mr-3">
-                <p:outputLabel for="date" value="Datum" styleClass="block" />
-                <p:inputMask id="date"
-                             value="#{eventEditorView.event.date}"
-                             mask="99.99.9999"
-                             style="width: 150px">
-                  <f:convertDateTime type="localDate" pattern="dd.MM.yyyy" />
-                </p:inputMask>
-                <h:message for="date" />
-              </div>
+          <div class="grid">
+            <div class="col-12 md:col-9 flex flex-row flex-wrap">
+             
+              <c:choose>
+                <c:when test="">
+                   <div class="field mr-3">
+                      <p:outputLabel for="parentEventDate" value="Datum" styleClass="block" />
+                      <p:inputMask id="parentEventDate"
+                                   value="#{eventEditorView.event.parentEvent.date}"
+                                   mask="99.99.9999"
+                                   readonly="true"
+                                   style="width: 150px">
+                        <f:convertDateTime type="localDate" pattern="dd.MM.yyyy" />
+                      </p:inputMask>
+                    </div>
 
-              <div class="field">
-                <p:outputLabel for="time" value="Uhrzeit" styleClass="block" />
-                <p:inputMask id="time"
-                             value="#{eventEditorView.event.time}"
-                             mask="99:99"
-                             style="width: 100px">
-                  <f:convertDateTime type="localTime" pattern="HH:mm" />
-                </p:inputMask>
-                <h:message for="time" />
-              </div>
+                    <div class="field">
+                      <p:outputLabel for="parentEventTime"
+                                     value="Uhrzeit"
+                                     styleClass="block" />
+                      <p:inputMask id="parentEventTime"
+                                   value="#{eventEditorView.event.parentEvent.time}"
+                                   mask="99:99"
+                                   readonly="true"
+                                   style="width: 100px">
+                        <f:convertDateTime type="localTime" pattern="HH:mm" />
+                      </p:inputMask>
+                    </div>    
+                </c:when>
+                <c:otherwise>
+                  <div class="field mr-3">
+                    <p:outputLabel for="date" value="Datum" styleClass="block" />
+                    <p:inputMask id="date"
+                                 value="#{eventEditorView.event.date}"
+                                 mask="99.99.9999"
+                                 style="width: 150px">
+                      <f:convertDateTime type="localDate" pattern="dd.MM.yyyy" />
+                    </p:inputMask>
+                    <h:message for="date" />
+                  </div>
+
+                  <div class="field">
+                    <p:outputLabel for="time" value="Uhrzeit" styleClass="block" />
+                    <p:inputMask id="time"
+                                 value="#{eventEditorView.event.time}"
+                                 mask="99:99"
+                                 style="width: 100px">
+                      <f:convertDateTime type="localTime" pattern="HH:mm" />
+                    </p:inputMask>
+                    <h:message for="time" />
+                  </div>
+                </c:otherwise>
+              </c:choose>
+            </div>
+            
+            <div class="col-12 md:col-3">
+              <p:outputLabel for="eventStatus" value="Status" styleClass="block" />
+              <p:selectOneMenu id="eventStatus" value="#{eventEditorView.event.status}" class="block">
+                <f:selectItem itemValue="NORMAL" itemLabel="findet statt" />
+                <f:selectItem itemValue="REQUESTED" itemLabel="angefragt" />
+                <f:selectItem itemValue="POSTPONED" itemLabel="verschoben" />
+                <f:selectItem itemValue="CANCELED" itemLabel="fällt aus" />
+                <f:selectItem itemValue="VENUE_CHANGED" itemLabel="anderer Ort" />
+              </p:selectOneMenu>
+              <h:message for="eventStatus" />
+            </div>
+          </div>
+          
+          <c:if test="#{eventEditorView.event.parentEvent != null}">
+            <div class="field">
+              <p:outputLabel for="parentEventTitle"
+                             value="Übergeordnete Veranstaltung"
+                             styleClass="block" />
+              <p:inputText id="parentEventTitle"
+                           value="#{eventEditorView.event.parentEvent.production.fullName}"
+                           readonly="true" />
             </div>
           </c:if>
 
@@ -76,20 +129,32 @@
           </div>
 
           <div class="grid">
-            <c:if test="#{eventEditorView.event.parentEvent == null}">
-              <div class="field md:col-6 col-12">
-                <p:outputLabel for="venue" value="Spielstätte" />
-                <p:selectOneMenu id="venue" value="#{eventEditorView.venue}">
-                  <p:ajax listener="#{eventEditorView.onVenueChanged}" update="hall" />
-                  <f:selectItems value="#{eventEditorView.venueList}"
-                                 var="venue"
-                                 itemValue="#{venue}"
-                                 itemLabel="#{venue.name}, #{venue.city}"
-                                 noSelectionValue="- bitte wählen -"/>
-                  <f:converter binding="#{venueConverter}" />
-                </p:selectOneMenu>
-              </div>
-            </c:if>
+            <c:choose>
+              <c:when test="#{eventEditorView.event.parentEvent == null}">
+                <div class="field md:col-6 col-12">
+                  <p:outputLabel for="venue" value="Spielstätte" />
+                  <p:selectOneMenu id="venue" value="#{eventEditorView.venue}">
+                    <p:ajax listener="#{eventEditorView.onVenueChanged}" update="hall" />
+                    <f:selectItems value="#{eventEditorView.venueList}"
+                                   var="venue"
+                                   itemValue="#{venue}"
+                                   itemLabel="#{venue.name}, #{venue.city}"
+                                   noSelectionValue="- bitte wählen -"/>
+                    <f:converter binding="#{venueConverter}" />
+                  </p:selectOneMenu>
+                </div>
+              </c:when>
+              <c:otherwise>
+                <div class="field md:col-6 col-12">
+                  <p:outputLabel for="parentVenue" value="Spielstätte" />
+                  <p:inputText id="parentVenue"
+                               value="#{eventEditorView.venue.name}, #{eventEditorView.venue.city}"
+                               readonly="true" />
+                </div>
+              </c:otherwise>
+            </c:choose>
+            
+              
 
             <div class="field  md:col-6 col-12">
               <p:outputLabel for="hall" value="Saal" />
@@ -110,38 +175,7 @@
             </p:selectOneMenu>
             <h:message for="eventSerial" />
           </div>
-
-          <div class="grid">
-            <div class="field md:col-6 col-12">
-              <p:outputLabel for="host" value="Moderation" />
-              <p:selectOneMenu id="host" value="#{eventEditorView.event.host}" class="block">
-                <f:selectItem itemLabel="" itemValue="#{null}" />
-                <f:selectItems value="#{eventEditorView.presenterList}"
-                               var="presenter"
-                               itemValue="#{presenter}"
-                               itemLabel="#{presenter.surname}, #{presenter.givenName}" />
-                <f:converter binding="#{presenterConverter}" />
-              </p:selectOneMenu>
-              <h:message for="host" />
-            </div>
-
-            <div class="field  md:col-6 col-12">
-              <p:outputLabel for="coHost" value="Co-Moderation" />
-              <p:selectOneMenu id="coHost" value="#{eventEditorView.event.coHost}" class="block">
-                <f:selectItem itemLabel="" itemValue="#{null}" />
-                <f:selectItems value="#{eventEditorView.presenterList}"
-                               var="presenter"
-                               itemValue="#{presenter}"
-                               itemLabel="#{presenter.surname}, #{presenter.givenName}"
-                               noSelectionValue="true" />
-                <f:converter binding="#{presenterConverter}" />
-              </p:selectOneMenu>
-              <h:message for="coHost" />
-            </div>
-          </div>
-
-
-
+            
           <div class="field">
             <p:outputLabel for="externalNotes" value="Hinweise für Webseite" />
 
@@ -201,7 +235,7 @@
             <p:inputNumber id="ticketLimit" value="#{eventEditorView.event.ticketLimit}" />
             <h:message for="ticketLimit" />
           </div>
-
+            
           <div class="field">
             <p:selectBooleanCheckbox value="#{eventEditorView.event.reservable}" itemLabel="Veranstaltung buchbar" />
           </div>

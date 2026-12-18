@@ -11,185 +11,396 @@
   <ui:param name="title" value="Veranstaltungen" />
 
   <ui:define name="content">
+    <h:form>
 
-    <div class="flex justify-content-between align-items-center flex-wrap">
-      <h1 class="">Veranstaltungen</h1>
+      <div class="flex justify-content-between align-items-center flex-wrap">
+        <h1 class="">Veranstaltungen</h1>
 
-      <!-- DATE SELECTION -->
-      <div class=""  >
-        <p:linkButton href="index.xhtml" icon="pi pi-chevron-left" styleClass="rounded-button ui-button-secondary ui-button-flat">
-          <f:param name="seasonId" value="#{eventIndexView.currentSeason.id}" />
-          <f:param name="startDate" value="#{eventIndexView.prevWeek}" />
-        </p:linkButton>
-        <h:outputText value="#{eventIndexView.startDate}" styleClass="ml-3">
-          <f:convertDateTime type="localDate" pattern="dd.MM.yyyy" />
-        </h:outputText>
-        -
-        <h:outputText value="#{eventIndexView.endDate}" styleClass="mr-3">
-          <f:convertDateTime type="localDate" pattern="dd.MM.yyyy" />
-        </h:outputText>
-        <p:linkButton href="index.xhtml" icon="pi pi-chevron-right" styleClass="rounded-button ui-button-secondary ui-button-flat">
-          <f:param name="seasonId" value="#{eventIndexView.currentSeason.id}" />
-          <f:param name="startDate" value="#{eventIndexView.nextWeek}" />
-        </p:linkButton>
-      </div>
-    </div>
-
-    <!-- TOOLBAR -->
-    <div class="grid mb-3">
-      <div class="col">
-        <p:linkButton href="programming.xhtml" icon="pi pi-pencil" value="Programm bearbeiten">
-          <f:param name="seasonId" value="#{eventIndexView.currentSeason.id}" />
-        </p:linkButton>
-
-        <p:linkButton href="editor.xhtml" icon="pi pi-plus" value="Veranstaltung hinzufügen" styleClass="ui-button-outlined ml-2">
-          <f:param name="seasonId" value="#{eventIndexView.currentSeason.id}" />
-        </p:linkButton>
-      </div>
-      <div class="col text-right">
-        <p:commandButton type="button"
-                         class="ui-button-flat rounded-button ui-button-secondary"
-                         icon="pi pi-filter"
-                         title="filtern"
-                         onclick="PF('filterDialog').show()" />
-
-        <p:linkButton href="#{request.contextPath}/webservice/export/season/#{seasonContext.currentSeason.id}/events"
-                      value="CSV"
-                      icon="pi pi-download"
-                      styleClass="ui-button-flat mr-2 ui-button-secondary" />
-
-      </div>
-    </div>
-
-    <p:card>
-
-      <!-- ACTIVATED FILTERS -->
-      <ui:repeat value="#{eventIndexView.selectedVenues}" var="svenue">
-        <p:chip label="#{svenue.name}, #{svenue.city}" styleClass="mr-2"/>
-      </ui:repeat>
-
-      <ui:repeat value="#{eventIndexView.selectedProductions}" var="sprod">
-        <p:chip label="#{sprod.title}" styleClass="mr-2"/>
-      </ui:repeat>
-
-      <p:chip label="nur öffentliche" styleClass="mr-2" rendered="#{eventIndexView.visibility == 'ONLY_VISIBLE'}" />
-      <p:chip label="nur private" styleClass="mr-2" rendered="#{eventIndexView.visibility == 'ONLY_HIDDEN'}"/>
-
-      <p:linkButton href="index.xhtml"
-                    icon="pi pi-times"
-                    styleClass="rounded-button ui-button-flat"
-                    value="Filter löschen"
-                    rendered="#{eventIndexView.filtered}">
-        <f:param name="seasonId" value="#{eventIndexView.currentSeason.id}" />
-        <f:param name="startDate" value="#{eventIndexView.startDate}" />
-      </p:linkButton>
-
-      <!-- EVENTS TABLE -->
-      <p:dataTable var="event"
-                   value="#{eventIndexView.eventList}"
-                   sortBy="#{event.date}"
-                   rowStyleClass="#{event.hidden ? 'not-public' : null}"
-                   styleClass="mt-5"
-                   reflow="true"
-                   allowUnsorting="true"
-                   sortMode="single">
-        <p:headerRow field="date" expandable="true">
-          <p:column colspan="6">
-            <h:outputText value="#{event.date}">
-              <f:convertDateTime type="localDate" pattern="dd.MM.yyyy" />
-            </h:outputText>
-          </p:column>
-        </p:headerRow>
-
-        <p:column headerText="Zeit" style="width: 70px;">
-          <p:link href="details.xhtml">
-            <f:param name="eventId" value="#{event.id}" />
+        <!-- DATE SELECTION -->
+        <div class=""  >
+          <p:linkButton href="index.xhtml" icon="pi pi-chevron-left" styleClass="rounded-button ui-button-secondary ui-button-flat">
             <f:param name="seasonId" value="#{eventIndexView.currentSeason.id}" />
-            <h:outputText value="#{event.time}" rendered="#{event.parentEvent == null}"/>
-          </p:link>
-        </p:column>
-
-        <p:column headerText="Veranstaltung" sortBy="#{event.production.fullName}">
-          <p:link href="details.xhtml" styleClass="block">
-            <f:param name="eventId" value="#{event.id}" />
+            <f:param name="startDate" value="#{eventIndexView.prevWeek}" />
+          </p:linkButton>
+          <h:outputText value="#{eventIndexView.startDate}" styleClass="ml-3">
+            <f:convertDateTime type="localDate" pattern="dd.MM.yyyy" />
+          </h:outputText>
+          -
+          <h:outputText value="#{eventIndexView.endDate}" styleClass="mr-3">
+            <f:convertDateTime type="localDate" pattern="dd.MM.yyyy" />
+          </h:outputText>
+          <p:linkButton href="index.xhtml" icon="pi pi-chevron-right" styleClass="rounded-button ui-button-secondary ui-button-flat">
             <f:param name="seasonId" value="#{eventIndexView.currentSeason.id}" />
+            <f:param name="startDate" value="#{eventIndexView.nextWeek}" />
+          </p:linkButton>
+        </div>
+      </div>
 
-            <h:outputText styleClass="block text-xs uppercase mb-2"
-                          value="#{event.eventSerial.name}"
-                          rendered="#{event.eventSerial != null}" />
+      <!-- TOOLBAR -->
+      <div class="grid mb-3">
+        <div class="col-12 md:col-9">
+          <p:linkButton href="programming.xhtml" 
+                        styleClass="mb-1 mr-2"
+                        icon="pi pi-pencil" 
+                        value="Programm bearbeiten">
+            <f:param name="seasonId" value="#{eventIndexView.currentSeason.id}" />
+          </p:linkButton>
 
-            <h:outputText value=" " class="pi pi-plus mr-1"
-                          rendered="#{event.parentEvent != null}"  />
-            <h:outputText value="#{event.production.fullName}" />
+          <p:linkButton href="editor.xhtml" 
+                        icon="pi pi-plus" 
+                        value="Veranstaltung hinzufügen" 
+                        styleClass="ui-button-outlined mb-1 mr-4">
+            <f:param name="seasonId" value="#{eventIndexView.currentSeason.id}" />
+          </p:linkButton>
 
-          </p:link>
-        </p:column>
+          <p:commandButton type="button"
+                           class="ui-button-outlined mb-1"
+                           icon="pi pi-pencil"
+                           value="markierte bearbeiten"
+                           onclick="PF('bulkEditDialog').show()"/>
+        </div>
+        <div class="col-12  md:col-3 text-right">
+          <p:commandButton type="button"
+                           class="ui-button-flat rounded-button ui-button-secondary"
+                           icon="pi pi-filter"
+                           title="filtern"
+                           onclick="PF('filterDialog').show()" />
 
-        <p:column headerText="Ort" sortBy="#{event.hall.venue.name}">
-          <h:outputText value="#{event.hall.venue.name}"/> <h:outputText value=", #{event.hall.venue.city}" rendered="#{event.hall.venue.city != null and !event.hall.venue.city.blank}"/>
-        </p:column>
+          <p:linkButton href="#{request.contextPath}/webservice/export/season/#{seasonContext.currentSeason.id}/events"
+                        value="CSV"
+                        icon="pi pi-download"
+                        styleClass="ui-button-flat mr-2 ui-button-secondary" />
 
-        <p:column headerText="Saal" width="10rem" sortBy="#{event.hall.venue.name}">
-          <h:outputText value="#{event.hall.name}"/>
-        </p:column>
+        </div>
+      </div>
+    
+      <p:card>
 
-        <p:column headerText="Status" width="8rem">
-          <h:outputText value="#{translation.get('EventStatus.'.concat(event.status))}"/>
-        </p:column>
+        <!-- ACTIVATED FILTERS -->
+        <ui:repeat value="#{eventIndexView.selectedVenues}" var="svenue">
+          <p:chip label="#{svenue.name}, #{svenue.city}" styleClass="mr-2"/>
+        </ui:repeat>
 
-        <p:column headerText="Auslastung" style="width: 100px;" sortBy="#{0 + eventIndexView.ticketsSold.get(event.id)}">
-          <p:column headerText="Auslastung">
-            <h:outputText value="#{0 + eventIndexView.ticketsSold.get(event.id)} / #{event.capacity}, frei: #{event.capacity-eventIndexView.ticketsSold.get(event.id)} "/>
-            <p:progressBar id="seatsTaken" value="#{eventIndexView.ticketsSold.get(event.id) / event.capacity * 100}" displayOnly="true" />
+        <ui:repeat value="#{eventIndexView.selectedProductions}" var="sprod">
+          <p:chip label="#{sprod.title}" styleClass="mr-2"/>
+        </ui:repeat>
+
+        <p:chip label="nur öffentliche" styleClass="mr-2" rendered="#{eventIndexView.visibility == 'ONLY_VISIBLE'}" />
+        <p:chip label="nur private" styleClass="mr-2" rendered="#{eventIndexView.visibility == 'ONLY_HIDDEN'}"/>
+
+        <p:linkButton href="index.xhtml"
+                      icon="pi pi-times"
+                      styleClass="rounded-button ui-button-flat"
+                      value="Filter löschen"
+                      rendered="#{eventIndexView.filtered}">
+          <f:param name="seasonId" value="#{eventIndexView.currentSeason.id}" />
+          <!--<f:param name="startDate" value="#{eventIndexView.startDate}" />-->
+        </p:linkButton>
+
+        <!-- EVENTS TABLE -->
+        <p:dataTable var="event"
+                     value="#{eventIndexView.eventList}"
+                     selection="#{eventIndexView.selectedEventList}"
+                     sortBy="#{event.date}"
+                     rowStyleClass="#{event.hidden ? 'not-public' : null}"
+                     styleClass="mt-5"
+                     reflow="true"
+                     allowUnsorting="true"
+                     sortMode="single"
+                     rowSelectMode="none"
+                     rowKey="#{event.id}">
+          
+          <p:autoUpdate />
+          
+          <p:headerRow field="date" expandable="true">
+            <p:column colspan="7">
+              <h:outputText value="#{event.date}">
+                <f:convertDateTime type="localDate" pattern="dd.MM.yyyy" />
+              </h:outputText>
+            </p:column>
+          </p:headerRow>
+
+          <p:column selectionMode="multiple" styleClass="md:w-3rem text-left" />
+
+          <p:column headerText="Zeit" styleClass="md:w-4rem text-left">
+            <p:link href="details.xhtml">
+              <f:param name="eventId" value="#{event.id}" />
+              <f:param name="seasonId" value="#{eventIndexView.currentSeason.id}" />
+              <h:outputText value="#{event.time}" rendered="#{event.parentEvent == null}"/>
+            </p:link>
           </p:column>
-        </p:column>
-      </p:dataTable>
-    </p:card>
+
+          <p:column headerText="Veranstaltung" sortBy="#{event.production.fullName}">
+            <p:link href="details.xhtml" styleClass="block">
+              <f:param name="eventId" value="#{event.id}" />
+              <f:param name="seasonId" value="#{eventIndexView.currentSeason.id}" />
+
+              <h:outputText styleClass="block text-xs uppercase mb-2"
+                            value="#{event.eventSerial.name}"
+                            rendered="#{event.eventSerial != null}" />
+
+              <h:outputText value=" " class="pi pi-plus mr-1"
+                            rendered="#{event.parentEvent != null}"  />
+              <h:outputText value="#{event.production.fullName}" />
+
+            </p:link>
+          </p:column>
+
+          <p:column headerText="Ort" sortBy="#{event.hall.venue.name}">
+            <h:outputText value="#{event.hall.venue.name}"/> <h:outputText value=", #{event.hall.venue.city}" rendered="#{event.hall.venue.city != null and !event.hall.venue.city.blank}"/>
+          </p:column>
+
+          <p:column headerText="Saal" width="10rem" sortBy="#{event.hall.venue.name}">
+            <h:outputText value="#{event.hall.name}"/>
+          </p:column>
+
+          <p:column headerText="Status" width="8rem">
+            <h:outputText value="#{translation.get('EventStatus.'.concat(event.status))}"/>
+          </p:column>
+
+          <p:column headerText="Auslastung" styleClass="md:w-1" sortBy="#{0 + eventIndexView.ticketsSold.get(event.id)}">
+            <p:column headerText="Auslastung">
+              <h:outputText value="#{0 + eventIndexView.ticketsSold.get(event.id)} / #{event.capacity}, frei: #{event.capacity-eventIndexView.ticketsSold.get(event.id)} "/>
+              <p:progressBar id="seatsTaken"
+                             styleClass="w-8rem"
+                             value="#{eventIndexView.ticketsSold.get(event.id) / event.capacity * 100}" 
+                             displayOnly="true" />
+            </p:column>
+          </p:column>
+        </p:dataTable>
+      </p:card>
+      
+      <p:dialog widgetVar="bulkEditDialog"
+                header="Markierte Veranstaltungen bearbeiten"
+                modal="true"
+                responsive="true"
+                resizable="true"
+                width="800"
+                height="300"
+                closeOnEscape="true"
+                showEffect="fade"
+                blockScroll="true">
+        
+        <f:facet name="footer">
+          <p:commandButton value="anwenden"
+                           action="#{eventIndexView.applyBulkUpdate}"
+                           onsuccess="PF('bulkEditDialog').hide()"/>
+        </f:facet>
+        
+        <div class="ui-fluid">
+          
+          <div class="field">
+            <p:outputLabel for="editSerial" value="Veranstaltungsreihe" />
+            <p:selectOneMenu id="editSerial" value="#{eventIndexView.updateEventSerial}">
+              <f:selectItem itemValue="#{null}"
+                            itemLabel="(nicht ändern)" />
+              <f:selectItems value="#{eventIndexView.eventSerialList}"
+                             var="serial"
+                             itemLabel="#{serial.name}"
+                             itemValue="#{serial}" />
+            </p:selectOneMenu>
+          </div>
+          
+          <p:selectBooleanCheckbox value="#{eventIndexView.removeEventSerial}" 
+                                   itemLabel="Veranstaltungsreihe entfernen" />
+          
+          <div class="field mt-3">
+            <p:outputLabel for="editHidden" value="Sichtbarkeit" />
+            <p:selectOneMenu id="editHidden" value="#{eventIndexView.updateEventHidden}">
+              <f:selectItem itemValue="#{null}"
+                            itemLabel="(nicht ändern)" />
+              
+              <f:selectItem itemValue="#{false}"
+                            itemLabel="öffentlich sichtbar" />
+              
+              <f:selectItem itemValue="#{true}"
+                            itemLabel="nicht öffentlich sichtbar" />
+            </p:selectOneMenu>
+          </div>
+          
+          <div class="field">
+            <p:outputLabel for="editReservable" value="Buchbarkeit" />
+            <p:selectOneMenu id="editReservable" value="#{eventIndexView.updateEventReservable}">
+              <f:selectItem itemValue="#{null}"
+                            itemLabel="(nicht ändern)" />
+              
+              <f:selectItem itemValue="#{true}"
+                            itemLabel="reservierbar" />
+              
+              <f:selectItem itemValue="#{false}"
+                            itemLabel="nicht reservierbar" />
+            </p:selectOneMenu>
+          </div>
+          
+          <div class="field">
+            <p:outputLabel for="editStatus" value="Status" />
+            <p:selectOneMenu id="editStatus" value="#{eventIndexView.updateEventStatus}">
+              <f:selectItem itemValue="#{null}"
+                            itemLabel="(nicht ändern)" />
+              
+              <f:selectItem itemValue="NORMAL" itemLabel="findet statt" />
+              <f:selectItem itemValue="REQUESTED" itemLabel="angefragt" />
+              <f:selectItem itemValue="POSTPONED" itemLabel="verschoben" />
+              <f:selectItem itemValue="CANCELED" itemLabel="fällt aus" />
+              <f:selectItem itemValue="VENUE_CHANGED" itemLabel="anderer Ort" />
+            </p:selectOneMenu>
+          </div>
+        </div>
+      </p:dialog>
+      
+    </h:form>
 
     <!-- FILTER DIALOGS -->
     <form method="GET">
-      <p:dialog widgetVar="filterDialog" header="Filter" modal="true" responsive="true" resizable="true" width="800" height="600" closeOnEscape="true" showEffect="fade" blockScroll="true">
+      <p:dialog widgetVar="filterDialog"
+                header="Filter"
+                modal="true"
+                responsive="true"
+                resizable="true"
+                width="800"
+                height="600"
+                closeOnEscape="true"
+                showEffect="fade"
+                blockScroll="true">
         <f:facet name="footer">
           <button type="submit" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only">
             <span class="ui-button-text ui-c">filtern</span>
           </button>
         </f:facet>
 
-        <h:inputHidden id="seasonId" value="#{eventIndexView.currentSeason.id}" />
-        <h:inputHidden id="startDate" value="#{eventIndexView.startDate}" />
+        <input type="hidden" name="seasonId" value="#{eventIndexView.currentSeason.id}" />
 
         <p:tabView>
           <p:tab title="Spielstätte">
-            <p:selectManyCheckbox id="venue"
-                                  value="#{eventIndexView.selectedVenueIds}"
-                                  layout="pageDirection"
-                                  columns="1"
-                                  styleClass="grid-checkbox">
-
-              <f:selectItems value="#{eventIndexView.venueList}" var="v" itemLabel="#{v.name}, #{v.city}"
-                             itemValue="#{v.id}"/>
-            </p:selectManyCheckbox>
+            <ul class="filter-options">
+              <c:forEach items="#{eventIndexView.venueList}" var="venue">
+                <li>
+                  <input id="venue-#{venue.id}" 
+                         type="checkbox" 
+                         name="venue" 
+                         value="#{venue.id}" checked="#{eventIndexView.selectedVenueIds.contains(venue.id) ? 'checked' : null}" />
+                  <label for="venue-#{venue.id}">#{venue.name}, #{venue.city}</label>
+                </li>
+              </c:forEach>
+            </ul>
           </p:tab>
           <p:tab title="Veranstaltung">
-            <p:selectManyCheckbox id="production"
-                                  value="#{eventIndexView.selectedProductionIds}"
-                                  layout="pageDirection"
-                                  columns="1"
-                                  styleClass="grid-checkbox">
-
-              <f:selectItems value="#{eventIndexView.productionList}"
-                             var="p"
-                             itemLabel="#{p.title}"
-                             itemValue="#{p.id}"/>
-            </p:selectManyCheckbox>
+            <ul class="filter-options">
+              <c:forEach items="#{eventIndexView.productionList}" var="production">
+                <li>
+                  <input id="prod-#{production.id}"
+                         type="checkbox"
+                         name="production"
+                         value="#{production.id}"
+                         checked="#{eventIndexView.selectedProductionIds.contains(production.id) ? 'checked' : null}"/>
+                  <label for="prod-#{production.id}">#{production.title}</label>
+                </li>
+              </c:forEach>
+            </ul>
           </p:tab>
           <p:tab title="Status">
             <b>Nach Sichtbarkeit</b>
-            <p:selectOneRadio id="visibility" value="#{eventIndexView.visibility}">
-              <f:selectItem itemLabel="alle Veranstaltungen" itemValue="ALL" />
-              <f:selectItem itemLabel="nur öffentliche" itemValue="ONLY_VISIBLE" />
-              <f:selectItem itemLabel="nur versteckte" itemValue="ONLY_HIDDEN" />
-            </p:selectOneRadio>
+            
+            <ul class="filter-options">
+              <li>
+                <input type="radio"
+                       id="hidden-all"
+                       name="hidden"
+                       value="all"
+                       checked="#{param.hidden == 'all' ? 'checked' : null }" />
+                <label for="hidden-all">alle anzeigen</label>
+              </li>
+              <li>
+                <input type="radio"
+                       id="hidden-true"
+                       name="hidden"
+                       value="true"
+                       checked="#{param.hidden == 'true' ? 'checked' : null }" />
+                <label for="hidden-true">nur nicht-öffentliche Veranstaltungen anzeigen</label>
+              </li>
+              <li>
+                <input type="radio"
+                       id="hidden-false"
+                       name="hidden"
+                       value="false"
+                       checked="#{param.hidden == 'false' ? 'checked' : null }" />
+                <label for="hidden-false">nur öffentliche Veranstaltungen anzeigen</label>
+              </li>
+            </ul>
+            
+            <b>Nach Buchbarkeit</b>
+            
+            <ul class="filter-options">
+              <li>
+                <input type="radio"
+                       id="reservable-all"
+                       name="reservable"
+                       value="all"
+                       checked="#{param.reservable == 'all' ? 'checked' : null }" />
+                <label for="reservable-all">alle anzeigen</label>
+              </li>
+              <li>
+                <input type="radio"
+                       id="reservable-true"
+                       name="reservable"
+                       value="true"
+                       checked="#{param.reservable == 'true' ? 'checked' : null }" />
+                <label for="reservable-true">nur nicht-buchbare Veranstaltungen anzeigen</label>
+              </li>
+              <li>
+                <input type="radio"
+                       id="reservable-false" 
+                       name="reservable"
+                       value="false"
+                       checked="#{param.reservable == 'false' ? 'checked' : null }" />
+                <label for="reservable-false">nur buchbare Veranstaltungen anzeigen</label>
+              </li>
+            </ul>
+            
+            <b>Nach Status</b>
+            
+            <ul class="filter-options">
+              <li>
+                <input type="checkbox"
+                       id="status-normal"
+                       name="status"
+                       value="NORMAL"
+                       checked="#{not empty paramValues.status and paramValues.status.stream().anyMatch(v -> v eq 'NORMAL') ? 'checked' : null }" />
+                <label for="status-normal">findet statt</label>
+              </li>
+              <li>
+                <input type="checkbox"
+                       id="status-requested"
+                       name="status"
+                       value="REQUESTED"
+                       checked="#{not empty paramValues.status and paramValues.status.stream().anyMatch(v -> v eq 'REQUESTED') ? 'checked' : null }" />
+                <label for="status-requested">angefragt</label>
+              </li>
+              <li>
+                <input type="checkbox"
+                       id="status-postponed"
+                       name="status"
+                       value="POSTPONED"
+                       checked="#{not empty paramValues.status and paramValues.status.stream().anyMatch(v -> v eq 'POSPONED') ? 'checked' : null }" />
+                <label for="status-postponed">verschoben</label>
+              </li>
+              <li>
+                <input type="checkbox"
+                       id="status-canceled"
+                       name="status"
+                       value="CANCELED"
+                       checked="#{not empty paramValues.status and paramValues.status.stream().anyMatch(v -> v eq 'CANCELED') ? 'checked' : null }" />
+                <label for="status-canceled">fällt aus</label>
+              </li>
+              <li>
+                <input type="checkbox"
+                       id="status-venue-changed"
+                       name="status"
+                       value="VENUE_CHANGED"
+                       checked="#{not empty paramValues.status and paramValues.status.stream().anyMatch(v -> v eq 'VENUE_CHANGED') ? 'checked' : null }" />
+                <label for="status-venue-changed">anderer Ort</label>
+              </li>
+            </ul>
           </p:tab>
 
         </p:tabView>

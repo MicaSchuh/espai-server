@@ -6,7 +6,7 @@
 package app.espai.dao;
 
 import app.espai.model.GuiUser;
-import jakarta.ejb.Stateless;
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Named;
 import jakarta.persistence.NoResultException;
 import jakarta.persistence.NonUniqueResultException;
@@ -17,7 +17,7 @@ import rocks.xprs.runtime.exceptions.ResourceNotFoundException;
  * DAO class for guiUser
  */
 @Named
-@Stateless
+@ApplicationScoped
 public class GuiUsers extends AbstractGuiUsers {
 
   public GuiUser getByUsername(String username) throws ResourceNotFoundException {

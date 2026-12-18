@@ -15,9 +15,9 @@ import app.espai.model.Reservation;
 import app.espai.model.ReservationStatus;
 import app.espai.model.VenueContact;
 import app.espai.webservice.ReservationWebservice;
-import jakarta.ejb.EJB;
-import jakarta.ejb.Stateless;
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.ObservesAsync;
+import jakarta.inject.Inject;
 import jakarta.mail.Message;
 import jakarta.mail.MessagingException;
 import java.io.IOException;
@@ -30,16 +30,16 @@ import rocks.xprs.mail.Mail;
  *
  * @author rborowski
  */
-@Stateless
+@ApplicationScoped
 public class NotificationMailListener {
 
-  @EJB
+  @Inject
   private VenueContacts venueContacts;
 
-  @EJB
+  @Inject
   private MailTemplates mailTemplates;
 
-  @EJB
+  @Inject
   private ReservationMailManager mailManager;
 
   public void notifyCustomer(@ObservesAsync ReservationChangedEvent event) {

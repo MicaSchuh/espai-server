@@ -4,7 +4,7 @@ package app.espai.webservice.season;
 import app.espai.dao.Seasons;
 import app.espai.dto.SeasonDTOConverter;
 import app.espai.model.Season;
-import jakarta.ejb.EJB;
+import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
@@ -17,11 +17,12 @@ import jakarta.ws.rs.core.Response;
  *
  * @author rborowski
  */
+@RequestScoped
 @Path("/season/{seasonId}")
 @Produces(MediaType.APPLICATION_JSON)
 public class SeasonWebservice {
 
-  @EJB
+  @Inject
   private Seasons seasons;
 
   @Inject

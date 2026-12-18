@@ -7,10 +7,10 @@ import app.espai.views.BaseView;
 import app.espai.views.Dialog;
 import app.espai.views.UserContext;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import java.util.List;
 import org.primefaces.PrimeFaces;
@@ -25,10 +25,10 @@ import rocks.xprs.runtime.db.PageableFilter;
 @RequestScoped
 public class VenueIndexView extends BaseView {
 
-  @EJB
+  @Inject
   private UserContext userContext;
 
-  @EJB
+  @Inject
   private Venues venues;
 
   private VenueFilter venueFilter;
@@ -48,7 +48,7 @@ public class VenueIndexView extends BaseView {
       venueFilter.setOrder(PageableFilter.Order.ASC);
 
       venueList = venues.list(venueFilter).getItems();
-      venueList.sort(Venues.DEFAULT_ORDER);
+      venueList.sort(Venue.DEFAULT_ORDER);
     }
   }
 

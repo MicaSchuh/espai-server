@@ -4,12 +4,13 @@ import app.espai.dao.Presenters;
 import app.espai.model.Presenter;
 import app.espai.views.BaseView;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 
 /**
  *
@@ -19,7 +20,7 @@ import jakarta.inject.Named;
 @RequestScoped
 public class PresenterEditorView extends BaseView {
 
-  @EJB
+  @Inject
   private Presenters presenters;
 
   private Presenter presenter;
@@ -36,6 +37,7 @@ public class PresenterEditorView extends BaseView {
     }
   }
 
+  @Transactional
   public void save() {
     presenters.save(presenter);
     redirect("index.xhtml", "Referent:in gespeichert.", null, FacesMessage.SEVERITY_INFO);

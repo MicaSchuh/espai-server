@@ -7,7 +7,7 @@ package app.espai.views.mailAccounts;
 import app.espai.dao.MailAccounts;
 import app.espai.model.MailAccount;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
+import jakarta.inject.Inject;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Named;
 import java.util.List;
@@ -20,7 +20,7 @@ import java.util.List;
 @RequestScoped
 public class MailAccountIndexView {
 
-  @EJB
+  @Inject
   private MailAccounts mailAccounts;
 
   private List<? extends MailAccount> mailAccountList;

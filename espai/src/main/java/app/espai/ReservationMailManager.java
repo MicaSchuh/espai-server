@@ -14,8 +14,8 @@ import app.espai.model.Production;
 import app.espai.model.Reservation;
 import app.espai.model.ReservationTicket;
 import app.espai.model.Venue;
-import jakarta.ejb.EJB;
-import jakarta.ejb.Stateless;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 import jakarta.mail.internet.AddressException;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
@@ -29,19 +29,19 @@ import java.util.logging.Logger;
  *
  * @author rborowski
  */
-@Stateless
+@ApplicationScoped
 public class ReservationMailManager {
 
-  @EJB
+  @Inject
   private Reservations reservations;
 
-  @EJB
+  @Inject
   private ReservationTickets reservationTickets;
 
-  @EJB
+  @Inject
   private Attachments attachments;
 
-  @EJB
+  @Inject
   private MailTemplates mailTemplates;
 
   public EspaiMail createNew(Reservation reservation) {

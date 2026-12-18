@@ -13,10 +13,11 @@ import app.espai.model.Agency;
 import app.espai.model.LicenseCondition;
 import app.espai.views.BaseView;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.faces.application.FacesMessage;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.NotFoundException;
 import java.util.List;
@@ -30,10 +31,10 @@ import rocks.xprs.runtime.db.PageableFilter;
 @RequestScoped
 public class AgencyDetailsView extends BaseView {
   
-  @EJB
+  @Inject
   private Agencies agencies;
   
-  @EJB
+  @Inject
   private LicenseConditions licenses;
   
   private Agency agency;
@@ -68,11 +69,13 @@ public class AgencyDetailsView extends BaseView {
             l1.getProduction().getTitle(), l2.getProduction().getTitle()));
   }
   
+  @Transactional
   public void delete() {
     agencies.delete(agency);
     redirect("index.xhtml", "Lizenzgeber gelöscht.", null, FacesMessage.SEVERITY_INFO);
   }
   
+  @Transactional
   public void mergeWith() {
     agencies.merge(agency, targetAgency);
     redirect(String.format("details.xhtml?agencyId=%d", targetAgency.getId()), 

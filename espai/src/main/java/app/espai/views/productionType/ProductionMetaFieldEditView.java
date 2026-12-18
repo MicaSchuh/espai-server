@@ -15,6 +15,7 @@ import jakarta.faces.application.FacesMessage;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.NotFoundException;
 import java.io.Serializable;
@@ -63,6 +64,7 @@ public class ProductionMetaFieldEditView extends BaseView implements Serializabl
     }
   }
   
+  @Transactional
   public void save() {
     field = fields.save(field);
     

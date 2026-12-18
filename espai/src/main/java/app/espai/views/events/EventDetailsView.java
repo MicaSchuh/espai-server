@@ -17,13 +17,13 @@ import app.espai.views.BaseView;
 import app.espai.views.Dialog;
 import app.espai.views.UserContext;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -41,25 +41,25 @@ import rocks.xprs.runtime.exceptions.InvalidDataException;
 @RequestScoped
 public class EventDetailsView extends BaseView {
 
-  @EJB
+  @Inject
   private UserContext userContext;
 
-  @EJB
+  @Inject
   private Events events;
 
-  @EJB
+  @Inject
   private ReservationSummaries reservations;
 
-  @EJB
+  @Inject
   private EventTicketPrices ticketPrices;
 
-  @EJB
+  @Inject
   private PriceManager priceManager;
   
   @Inject
   private CapacityCalculator capacityCalculator;
   
-  @EJB
+  @Inject
   private ReservationManager reservationManager;
 
   private Event event;
@@ -104,33 +104,13 @@ public class EventDetailsView extends BaseView {
             .collect(Collectors.summingInt(ReservationSummary::getTickets));
   }
 
-  public void editEvent() {
-    HashMap<String, List<String>> params = new HashMap<>();
-    params.put("seasonId", Arrays.asList(String.valueOf(event.getSeason().getId())));
-    params.put("eventId", Arrays.asList(String.valueOf(event.getId())));
-    PrimeFaces.current().dialog().openDynamic("editor", Dialog.getDefaultOptions(800, 850), params);
-  }
-
+  @Transactional
   public void deleteEvent() {
     events.delete(event);
     redirect("index.xhtml?seasonId=" + event.getSeason().getId(),
             "Veranstaltung gelöscht",
             null,
             FacesMessage.SEVERITY_INFO);
-  }
-
-  public void addChildEvent() {
-    HashMap<String, List<String>> params = new HashMap<>();
-    params.put("seasonId", Arrays.asList(String.valueOf(event.getSeason().getId())));
-    params.put("parentEventId", Arrays.asList(String.valueOf(event.getId())));
-    PrimeFaces.current().dialog().openDynamic("editor", Dialog.getDefaultOptions(800, 600), params);
-  }
-
-  public void editChildEvent(String eventId) {
-    HashMap<String, List<String>> params = new HashMap<>();
-    params.put("seasonId", Arrays.asList(String.valueOf(event.getSeason().getId())));
-    params.put("eventId", Arrays.asList(eventId));
-    PrimeFaces.current().dialog().openDynamic("editor", Dialog.getDefaultOptions(800, 600), params);
   }
 
   public void removeChildEvent(Long eventId) {
@@ -155,12 +135,14 @@ public class EventDetailsView extends BaseView {
             Dialog.getDefaultOptions(500, 400), params);
   }
 
+  @Transactional
   public void removeTicketPrice(Long id) {
     EventTicketPrice ticketPrice = ticketPrices.get(id);
     ticketPrices.delete(ticketPrice);
     init();
   }
 
+  @Transactional
   public void addDefaultTicketPrices() {
     if (ticketPriceList.isEmpty()) {
       ticketPriceList = priceManager.getPrices(event);
@@ -173,17 +155,20 @@ public class EventDetailsView extends BaseView {
   public void onEventChanged(SelectEvent<Event> selectEvent) {
     init();
   }
-  
+
+  @Transactional  
   public void confirmReservations() {
     reservationManager.confirmReservationSummaries(selectedReservations);
     init();
   }
 
+  @Transactional
   public void holdReservations() {
     reservationManager.holdReservationSummaries(selectedReservations);
     init();
   }
 
+  @Transactional
   public void cancelReservations() {
     reservationManager.cancelReservationSummaries(selectedReservations);
     init();

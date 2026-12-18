@@ -31,10 +31,11 @@ import app.espai.model.ProductionVersion;
 import app.espai.views.BaseView;
 import app.espai.views.Dialog;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.view.ViewScoped;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.NotFoundException;
 import java.io.Serializable;
@@ -58,28 +59,28 @@ import rocks.xprs.runtime.db.PageableFilter;
 @ViewScoped
 public class ProductionEditorView extends BaseView implements Serializable {
 
-  @EJB
+  @Inject
   private Productions productions;
 
-  @EJB
+  @Inject
   private ProductionTypes productionTypes;
 
-  @EJB
+  @Inject
   private ProductionMetaFields metaFields;
 
-  @EJB
+  @Inject
   private ProductionMetaValues metaValues;
 
-  @EJB
+  @Inject
   private LicenseConditions licenses;
 
-  @EJB
+  @Inject
   private ProductionVersions versions;
 
-  @EJB
+  @Inject
   private AttachmentCategories attachmentCategories;
 
-  @EJB
+  @Inject
   private Attachments attachments;
 
   private Production production;
@@ -176,6 +177,7 @@ public class ProductionEditorView extends BaseView implements Serializable {
     }
   }
 
+  @Transactional
   public void save() {
     production = productions.save(production);
 
@@ -207,6 +209,7 @@ public class ProductionEditorView extends BaseView implements Serializable {
     versionList.add(version);
   }
 
+  @Transactional
   public void removeProductionVersion(int listIndex) {
     ProductionVersion deletedVersion = versionList.remove(listIndex);
     if (deletedVersion.getId() != null) {
@@ -220,13 +223,14 @@ public class ProductionEditorView extends BaseView implements Serializable {
     licenseList.add(license);
   }
 
+  @Transactional
   public void removeLicenseCondition(int listIndex) {
     LicenseCondition deletedLicense = licenseList.remove(listIndex);
     if (deletedLicense.getId() != null) {
       licenses.delete(deletedLicense);
     }
   }
-
+  
   public void addAttachment(String category) {
 
     Optional<AttachmentCategory> currentCategory = attachmentCategoryList
@@ -258,6 +262,7 @@ public class ProductionEditorView extends BaseView implements Serializable {
             params);
   }
 
+  @Transactional
   public void removeAttachment(long attachmentId) {
     Attachment attachment = attachments.get(attachmentId);
     attachments.delete(attachment);
@@ -305,6 +310,7 @@ public class ProductionEditorView extends BaseView implements Serializable {
             params);
   }
 
+  @Transactional
   public void removeLicense(Long id) {
 
     if (id == null) {

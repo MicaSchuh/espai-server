@@ -12,14 +12,14 @@
   <ui:define name="content">
     <h:form>
 
-      <h1><h:outputText value="#{movieDetailsView.production.title}" /></h1>
+      <h1><h:outputText value="#{productionDetailsView.production.title}" /></h1>
 
       <p:linkButton value="bearbeiten"
                     icon="pi pi-pencil"
                     href="../../catalogs/productions/editor.xhtml"
                     styleClass="mb-4"
                     rendered="#{not userContext.restricted}">
-        <f:param name="productionId" value="#{movieDetailsView.production.id}" />
+        <f:param name="productionId" value="#{productionDetailsView.production.id}" />
       </p:linkButton>
 
       <p:card>
@@ -27,25 +27,17 @@
           <div class="col-12 md:col-8">
             <dl class="data-list">
               <dt>Inhalt</dt>
-              <dd><h:outputText value="#{movieDetailsView.production.description}" escape="false" /></dd>
+              <dd><h:outputText value="#{productionDetailsView.production.description}" escape="false" /></dd>
 
               <dt>Laufzeit</dt>
-              <dd><h:outputText value="#{movieDetailsView.production.durationInMinutes}" /> min.</dd>
+              <dd><h:outputText value="#{productionDetailsView.production.durationInMinutes}" /> min.</dd>
 
               <dt>Altersfreigabe</dt>
-              <dd><h:outputText value="#{movieDetailsView.production.rating}" /></dd>
+              <dd><h:outputText value="#{productionDetailsView.production.rating}" /></dd>
 
               <dt>Altersempfehlung</dt>
-              <dd><h:outputText value="#{movieDetailsView.production.recommendedAge}" /></dd>
-
-              
+              <dd><h:outputText value="#{productionDetailsView.production.recommendedAge}" /></dd>              
             </dl>
-          </div>
-          <div class="col-12 md:col-4">
-            <h:graphicImage url="/webservice/attachments/#{movieDetailsView.poster.id}/datastream"
-                            alt="#{movieDetailsView.poster.caption}"
-                            styleClass="img-attachment"
-                            rendered="#{movieDetailsView.poster != null and movieDetailsView.poster.mediaType == 'IMAGE'}"/>
           </div>
         </div>
       </p:card>

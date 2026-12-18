@@ -13,11 +13,12 @@ import app.espai.model.Venue;
 import app.espai.views.SeasonContext;
 import app.espai.views.UserContext;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
 import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.view.ViewScoped;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 import java.io.IOException;
 import java.io.Serializable;
 import java.util.HashMap;
@@ -34,22 +35,22 @@ import rocks.xprs.runtime.db.PageableFilter;
 @ViewScoped
 public class ReservationIndexView implements Serializable {
 
-  @EJB
+  @Inject
   private SeasonContext seasonContext;
 
-  @EJB
+  @Inject
   private UserContext userContext;
 
-  @EJB
+  @Inject
   private ReservationSummaries reservationSummaries;
 
-  @EJB
+  @Inject
   private Venues venues;
 
-  @EJB
+  @Inject
   private Productions productions;
 
-  @EJB
+  @Inject
   private ReservationManager reservationManager;
 
   private List<ReservationSummary> reservationList;
@@ -82,7 +83,7 @@ public class ReservationIndexView implements Serializable {
     reservationFilter.setOrder(PageableFilter.Order.DESC);
 
     reservationList = reservationSummaries.list(reservationFilter).getItems();
-    reservationList.sort(ReservationSummaries.DEFAULT_ORDER);
+    reservationList.sort(ReservationSummary.DEFAULT_ORDER);
 
     venueList = allReservations.stream().map(ReservationSummary::getVenue).distinct().toList();
     productionList = allReservations.stream()
@@ -158,16 +159,19 @@ public class ReservationIndexView implements Serializable {
     return filter;
   }
 
+  @Transactional
   public void confirmReservations() {
     reservationManager.confirmReservationSummaries(selectedReservations);
     init();
   }
 
+  @Transactional
   public void holdReservations() {
     reservationManager.holdReservationSummaries(selectedReservations);
     init();
   }
 
+  @Transactional
   public void cancelReservations() {
     reservationManager.cancelReservationSummaries(selectedReservations);
     init();

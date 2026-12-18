@@ -9,8 +9,7 @@ import app.espai.model.AccessRight;
 import app.espai.model.Hall;
 import app.espai.model.UserRole;
 import app.espai.model.Venue;
-import jakarta.ejb.EJB;
-import jakarta.ejb.Stateless;
+import jakarta.enterprise.context.SessionScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.security.enterprise.SecurityContext;
@@ -25,16 +24,16 @@ import java.util.stream.Collectors;
  * @author rborowski
  */
 @Named
-@Stateless
+@SessionScoped
 public class UserContext implements Serializable {
 
   @Inject
   private SecurityContext securityContext;
 
-  @EJB
+  @Inject
   private Halls halls;
 
-  @EJB
+  @Inject
   private Venues venues;
 
   public boolean isRestricted() {

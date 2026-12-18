@@ -9,11 +9,11 @@ import app.espai.model.ReservationForm;
 import app.espai.model.Season;
 import app.espai.views.BaseView;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 import java.io.Serializable;
 import java.util.List;
 import rocks.xprs.runtime.db.PageableFilter;
@@ -26,10 +26,10 @@ import rocks.xprs.runtime.db.PageableFilter;
 @ViewScoped
 public class SeasonIndexView extends BaseView implements Serializable {
 
-  @EJB
+  @Inject
   private Seasons seasons;
   
-  @EJB
+  @Inject
   private ReservationForms reservationForms;
   
   @Inject
@@ -52,6 +52,7 @@ public class SeasonIndexView extends BaseView implements Serializable {
     reservationFormList = reservationForms.list(reservationFormFilter).getItems();
   }
 
+  @Transactional
   public void create() {
     
     if (seasonTemplate != null) {

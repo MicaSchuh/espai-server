@@ -4,11 +4,12 @@ import app.espai.dao.MailTemplates;
 import app.espai.model.MailTemplate;
 import app.espai.views.SeasonContext;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 import java.io.IOException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -21,10 +22,10 @@ import java.util.logging.Logger;
 @RequestScoped
 public class MailTemplateEditorView {
 
-  @EJB
+  @Inject
   private SeasonContext seasonContext;
 
-  @EJB
+  @Inject
   private MailTemplates mailTemplates;
 
   private MailTemplate mailTemplate;
@@ -42,6 +43,7 @@ public class MailTemplateEditorView {
     }
   }
 
+  @Transactional
   public void save() {
     mailTemplates.save(mailTemplate);
 

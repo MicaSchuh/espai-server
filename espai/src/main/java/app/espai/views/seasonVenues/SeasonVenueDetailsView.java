@@ -14,9 +14,10 @@ import app.espai.model.SeasonVenueProduction;
 import app.espai.views.BaseView;
 import app.espai.views.SeasonContext;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.RequestScoped;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -28,16 +29,16 @@ import java.util.List;
 @RequestScoped
 public class SeasonVenueDetailsView extends BaseView {
 
-  @EJB
+  @Inject
   private SeasonContext seasonContext;
 
-  @EJB
+  @Inject
   private SeasonVenues seasonVenues;
 
-  @EJB
+  @Inject
   private SeasonVenueProductions venueProductions;
 
-  @EJB
+  @Inject
   private SeasonProductions seasonProductions;
 
   private SeasonVenue seasonVenue;
@@ -85,6 +86,7 @@ public class SeasonVenueDetailsView extends BaseView {
             .toList());
   }
 
+  @Transactional
   public void updateSelection() {
 
     // delete deselected productions
@@ -115,6 +117,7 @@ public class SeasonVenueDetailsView extends BaseView {
     init();
   }
 
+  @Transactional
   public void addAllProductions() {
 
     List<Production> currentSelection = venueProductionList.stream()

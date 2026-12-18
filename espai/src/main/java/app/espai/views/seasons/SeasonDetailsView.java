@@ -9,12 +9,13 @@ import app.espai.model.Season;
 import app.espai.model.SeasonProduction;
 import app.espai.views.BaseView;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.view.ViewScoped;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 import java.io.IOException;
 import java.io.Serializable;
 import java.util.Arrays;
@@ -36,13 +37,13 @@ import rocks.xprs.runtime.exceptions.ResourceNotFoundException;
 @ViewScoped
 public class SeasonDetailsView extends BaseView implements Serializable {
 
-  @EJB
+  @Inject
   private Seasons seasons;
 
-  @EJB
+  @Inject
   private SeasonProductions seasonProductions;
 
-  @EJB
+  @Inject
   private SeasonVenues seasonVenues;
 
   private Season season;
@@ -71,6 +72,7 @@ public class SeasonDetailsView extends BaseView implements Serializable {
     }
   }
 
+  @Transactional
   public void saveSeason() {
     seasons.save(season);
     redirect("details.xhtml?" + Constants.SEASON_ID + "=" + season.getId(),
@@ -104,6 +106,7 @@ public class SeasonDetailsView extends BaseView implements Serializable {
     PrimeFaces.current().ajax().update("productionList");
   }
 
+  @Transactional
   public void deleteProductions() {
     for (ListIterator<SeasonProduction> i = selectedProductions.listIterator(); i.hasNext();) {
       seasonProductions.delete(i.next());

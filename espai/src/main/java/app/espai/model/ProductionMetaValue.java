@@ -14,6 +14,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Model class for productionMetaValue
@@ -49,6 +51,9 @@ public class ProductionMetaValue extends AbstractProductionMetaValue {
           return getValue();
       }
     } catch (NumberFormatException | JsonSyntaxException | DateTimeParseException ex) {
+      Logger.getLogger(ProductionMetaValue.class.getName()).log(Level.SEVERE, 
+              String.format("Error getting Formatted value for ProductionMetaValue %d", getId()), 
+              ex);
       return null;
     }
   }

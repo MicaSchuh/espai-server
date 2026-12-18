@@ -23,8 +23,8 @@ import app.espai.model.AccessRight;
 import app.espai.model.GuiUser;
 import app.espai.model.User;
 import app.espai.views.users.UserPasswordManager;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 import jakarta.security.enterprise.credential.Credential;
 import jakarta.security.enterprise.credential.RememberMeCredential;
 import jakarta.security.enterprise.credential.UsernamePasswordCredential;
@@ -41,16 +41,16 @@ import rocks.xprs.runtime.exceptions.ResourceNotFoundException;
 @ApplicationScoped
 public class DatabaseIdentityStore implements IdentityStore {
 
-  @EJB
+  @Inject
   private GuiUsers guiUsers;
 
-  @EJB
+  @Inject
   private ApiUsers apiUsers;
 
-  @EJB
+  @Inject
   private AccessRights accessRights;
 
-  @EJB
+  @Inject
   private UserPasswordManager userPasswordManager;
 
   @Override

@@ -5,7 +5,6 @@ import app.espai.dao.ProductionMetaValues;
 import app.espai.model.Production;
 import app.espai.model.ProductionMetaValue;
 import app.espai.sdk.model.ProductionMetaValueDTO;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
@@ -16,7 +15,7 @@ import jakarta.inject.Inject;
 @ApplicationScoped
 public class ProductionMetaValueDTOConverter {
 
-  @EJB
+  @Inject
   private ProductionMetaValues metaValues;
 
   @Inject

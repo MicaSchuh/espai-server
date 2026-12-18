@@ -7,7 +7,6 @@ import app.espai.filter.HallCapacityFilter;
 import app.espai.model.Hall;
 import app.espai.sdk.model.HallCapacityDTO;
 import app.espai.sdk.model.HallDTO;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.util.List;
@@ -19,10 +18,10 @@ import java.util.List;
 @ApplicationScoped
 public class HallDTOConverter {
 
-  @EJB
+  @Inject
   private Halls halls;
 
-  @EJB
+  @Inject
   private HallCapacities capacities;
 
   @Inject

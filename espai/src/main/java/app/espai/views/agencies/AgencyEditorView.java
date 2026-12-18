@@ -9,10 +9,11 @@ import app.espai.dao.Agencies;
 import app.espai.model.Agency;
 import app.espai.views.BaseView;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.faces.application.FacesMessage;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 import jakarta.ws.rs.NotFoundException;
 
 /**
@@ -23,7 +24,7 @@ import jakarta.ws.rs.NotFoundException;
 @RequestScoped
 public class AgencyEditorView extends BaseView {
 
-  @EJB
+  @Inject
   private Agencies agencies;
   
   private Agency agency;
@@ -43,6 +44,7 @@ public class AgencyEditorView extends BaseView {
     }
   }
   
+  @Transactional
   public void save() {
     agency = agencies.save(agency);
     redirect(String.format("details.xhtml?agencyId=%d", 

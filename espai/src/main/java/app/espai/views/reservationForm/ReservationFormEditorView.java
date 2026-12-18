@@ -12,10 +12,11 @@ import app.espai.model.ReservationForm;
 import app.espai.model.ReservationFormField;
 import app.espai.views.BaseView;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.faces.application.FacesMessage;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 import jakarta.ws.rs.NotFoundException;
 import java.util.List;
 import rocks.xprs.runtime.db.PageableFilter;
@@ -28,10 +29,10 @@ import rocks.xprs.runtime.db.PageableFilter;
 @RequestScoped
 public class ReservationFormEditorView extends BaseView {
   
-  @EJB
+  @Inject
   private ReservationForms reservationForms;
   
-  @EJB
+  @Inject
   private ReservationFormFields formFields;
   
   private ReservationForm form;
@@ -64,6 +65,7 @@ public class ReservationFormEditorView extends BaseView {
             FacesMessage.SEVERITY_INFO);
   }
   
+  @Transactional
   public void deleteField(long id) {
     
     ReservationFormField field = formFields.get(id);

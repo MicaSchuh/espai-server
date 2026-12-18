@@ -26,6 +26,7 @@ import app.espai.filter.VenueFilter;
 import app.espai.model.Attachment;
 import app.espai.model.AttachmentType;
 import app.espai.model.Event;
+import app.espai.model.EventStatus;
 import app.espai.model.EventTicketPrice;
 import app.espai.model.HallCapacity;
 import app.espai.model.LicenseCondition;
@@ -37,14 +38,14 @@ import app.espai.model.SeasonProduction;
 import app.espai.model.SeasonVenue;
 import app.espai.model.SeatCategory;
 import app.espai.model.Venue;
-import jakarta.ejb.EJB;
+import jakarta.enterprise.context.RequestScoped;
+import jakarta.inject.Inject;
 import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -53,49 +54,50 @@ import java.util.Map;
  *
  * @author rborowski
  */
+@RequestScoped
 @Path("maintenance")
 public class MaintenanceWebservice {
 
-  @EJB
+  @Inject
   private Attachments attachments;
 
-  @EJB
+  @Inject
   private Seasons seasons;
 
-  @EJB
+  @Inject
   private SeasonVenues seasonVenues;
 
-  @EJB
+  @Inject
   private SeasonProductions seasonProductions;
 
-  @EJB
+  @Inject
   private Productions productions;
 
-  @EJB
+  @Inject
   private ProductionVersions productionVersions;
 
-  @EJB
+  @Inject
   private Events events;
 
-  @EJB
+  @Inject
   private EventTicketPrices ticketPrices;
 
-  @EJB
+  @Inject
   private ReservationTickets tickets;
 
-  @EJB
+  @Inject
   private Venues venues;
 
-  @EJB
+  @Inject
   private SeatCategories seatCategories;
 
-  @EJB
+  @Inject
   private PriceManager priceManager;
 
-  @EJB
+  @Inject
   private HallCapacities hallCapacities;
 
-  @EJB
+  @Inject
   private LicenseConditions licenses;
 
   @GET
@@ -204,18 +206,18 @@ public class MaintenanceWebservice {
 
     List<Event> eventList = events.list(eventFilter).getItems();
 
-    List<Long> parentEvents = new LinkedList<>();
-    for (Event e : eventList) {
-      if (e.getParentEvent() != null) {
-        parentEvents.add(e.getId());
-      }
-    }
+    List<Long> parentEvents = eventList.stream()
+            .filter(e -> e.getParentEvent() != null)
+            .map(e -> e.getParentEvent().getId())
+            .toList();
+
+    List<Event> eventsWithoutChildren = eventList.stream()
+            .filter(e -> e.getParentEvent() == null && !parentEvents.contains(e.getId()))
+            .toList();
 
     int counter = 0;
-    for (Event e : eventList) {
-      if (e.getParentEvent() != null || parentEvents.contains(e.getId())) {
-        continue;
-      }
+
+    for (Event e : eventsWithoutChildren) {
 
       Event d = new Event();
       d.setDate(e.getDate());
@@ -224,7 +226,9 @@ public class MaintenanceWebservice {
       d.setParentEvent(e);
       d.setProduction(discussion);
       d.setReservable(true);
+      d.setHidden(false);
       d.setHall(e.getHall());
+      d.setStatus(EventStatus.NORMAL);
 
       events.save(d);
       counter++;
@@ -256,7 +260,7 @@ public class MaintenanceWebservice {
 
         a.setCopyright(a.getCopyright().replace("©", "").trim());
       } else {
-        if (!a.getEntityType().equals("Movie")) {
+        if (!a.getEntityType().equals("Production")) {
           continue;
         }
 
@@ -289,62 +293,62 @@ public class MaintenanceWebservice {
   public String copyEvents(@QueryParam("source") Long source,
           @QueryParam("target") Long target) {
 
-      Season sourceSeason = seasons.get(source);
-      Season targetSeason = seasons.get(target);
+    Season sourceSeason = seasons.get(source);
+    Season targetSeason = seasons.get(target);
 
-      SeasonVenueFilter seasonVenueFilter = new SeasonVenueFilter();
-      seasonVenueFilter.setSeason(sourceSeason);
-      List<SeasonVenue> sourceVenues = seasonVenues
-              .list(seasonVenueFilter).getItems();
+    SeasonVenueFilter seasonVenueFilter = new SeasonVenueFilter();
+    seasonVenueFilter.setSeason(sourceSeason);
+    List<SeasonVenue> sourceVenues = seasonVenues
+            .list(seasonVenueFilter).getItems();
 
-      int venuesAdded = 0;
-      for (SeasonVenue s : sourceVenues) {
-          SeasonVenue t = new SeasonVenue();
-          t.setSeason(targetSeason);
-          t.setVenue(s.getVenue());
+    int venuesAdded = 0;
+    for (SeasonVenue s : sourceVenues) {
+      SeasonVenue t = new SeasonVenue();
+      t.setSeason(targetSeason);
+      t.setVenue(s.getVenue());
 
-          seasonVenues.save(t);
+      seasonVenues.save(t);
 
-          venuesAdded++;
-      }
+      venuesAdded++;
+    }
 
-      SeasonProductionFilter seasonProductionFilter = new SeasonProductionFilter();
-      seasonProductionFilter.setSeason(sourceSeason);
-      List<SeasonProduction> sourceProductions = seasonProductions
-              .list(seasonProductionFilter).getItems();
+    SeasonProductionFilter seasonProductionFilter = new SeasonProductionFilter();
+    seasonProductionFilter.setSeason(sourceSeason);
+    List<SeasonProduction> sourceProductions = seasonProductions
+            .list(seasonProductionFilter).getItems();
 
-      int productionsAdded = 0;
-      for (SeasonProduction s : sourceProductions) {
-          SeasonProduction t = new SeasonProduction();
-          t.setSeason(targetSeason);
-          t.setProduction(s.getProduction());
+    int productionsAdded = 0;
+    for (SeasonProduction s : sourceProductions) {
+      SeasonProduction t = new SeasonProduction();
+      t.setSeason(targetSeason);
+      t.setProduction(s.getProduction());
 
-          seasonProductions.save(t);
-          productionsAdded++;
-      }
+      seasonProductions.save(t);
+      productionsAdded++;
+    }
 
-      EventFilter eventFilter = new EventFilter();
-      eventFilter.setSeason(sourceSeason);
-      List<Event> sourceEvents = events.list(eventFilter).getItems();
+    EventFilter eventFilter = new EventFilter();
+    eventFilter.setSeason(sourceSeason);
+    List<Event> sourceEvents = events.list(eventFilter).getItems();
 
-      int eventsAdded = 0;
-      for (Event s : sourceEvents) {
-          Event t = new Event();
-          t.setSeason(targetSeason);
-          t.setDate(s.getDate().plusYears(1));
-          t.setTime(s.getTime());
-          t.setProduction(s.getProduction());
-          t.setHall(s.getHall());
-          t.setReservationForm(s.getReservationForm());
+    int eventsAdded = 0;
+    for (Event s : sourceEvents) {
+      Event t = new Event();
+      t.setSeason(targetSeason);
+      t.setDate(s.getDate().plusYears(1));
+      t.setTime(s.getTime());
+      t.setProduction(s.getProduction());
+      t.setHall(s.getHall());
+      t.setReservationForm(s.getReservationForm());
 
-          events.save(t);
+      events.save(t);
 
-          eventsAdded++;
-      }
+      eventsAdded++;
+    }
 
-      return String.format(
-              "%d venues copied, %d productions copied, %d events copied.",
-              venuesAdded, productionsAdded, eventsAdded);
+    return String.format(
+            "%d venues copied, %d productions copied, %d events copied.",
+            venuesAdded, productionsAdded, eventsAdded);
   }
 
   @GET

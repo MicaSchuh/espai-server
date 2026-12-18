@@ -7,7 +7,7 @@ package app.espai.dao;
 import app.espai.filter.MailTemplateFilter;
 import app.espai.model.MailTemplate;
 import app.espai.model.Season;
-import jakarta.ejb.Stateless;
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Named;
 import java.util.List;
 
@@ -15,7 +15,7 @@ import java.util.List;
  * DAO class for mailTemplate
  */
 @Named
-@Stateless
+@ApplicationScoped
 public class MailTemplates extends AbstractMailTemplates {
 
   public MailTemplate getByCode(String shortCode, Season season) {

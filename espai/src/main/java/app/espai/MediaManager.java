@@ -2,7 +2,7 @@ package app.espai;
 
 import app.espai.model.Attachment;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.Stateless;
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Named;
 import java.io.File;
 import java.io.FileInputStream;
@@ -26,7 +26,7 @@ import org.eclipse.microprofile.config.ConfigProvider;
  * @author rborowski
  */
 @Named
-@Stateless
+@ApplicationScoped
 public class MediaManager {
 
   private static final String DIGEST_ALGORITHM = "SHA1";

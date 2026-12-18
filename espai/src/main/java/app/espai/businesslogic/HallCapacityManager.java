@@ -10,25 +10,27 @@ import app.espai.events.HallCapacityChangedEvent;
 import app.espai.filter.HallCapacityFilter;
 import app.espai.model.Hall;
 import app.espai.model.HallCapacity;
-import jakarta.ejb.EJB;
-import jakarta.ejb.Stateless;
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
 import jakarta.enterprise.event.TransactionPhase;
+import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
 import java.util.List;
 
 /**
  *
  * @author rborowski
  */
-@Stateless
+@ApplicationScoped
 public class HallCapacityManager {
 
-  @EJB
+  @Inject
   private Halls halls;
 
-  @EJB
+  @Inject
   private HallCapacities hallCapacities;
 
+  @Transactional
   public void updateHallCapacity(@Observes(during = TransactionPhase.AFTER_SUCCESS) HallCapacityChangedEvent event) {
 
     Hall hall = event.getHallCapacity().getHall();

@@ -22,8 +22,7 @@ import app.espai.model.ReservationTicket;
 import app.espai.model.Season;
 import app.espai.model.SeatCategory;
 import app.espai.views.UserContext;
-import jakarta.ejb.EJB;
-import jakarta.ejb.Stateless;
+import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
@@ -50,26 +49,26 @@ import org.supercsv.prefs.CsvPreference;
  *
  * @author rborowski
  */
-@Stateless
+@RequestScoped
 @Path("export")
 public class ExportWebservice {
 
-  @EJB
+  @Inject
   private UserContext userContext;
 
-  @EJB
+  @Inject
   private Seasons seasons;
 
-  @EJB
+  @Inject
   private Events events;
 
-  @EJB
+  @Inject
   private Reservations reservations;
 
-  @EJB
+  @Inject
   private ReservationTickets tickets;
 
-  @EJB
+  @Inject
   private ReservationExtras extras;
 
   @Inject

@@ -12,12 +12,13 @@ import app.espai.model.Reservation;
 import app.espai.model.ReservationStatus;
 import app.espai.model.ReservationSummary;
 import app.espai.views.reservations.ReservationIndexView;
-import jakarta.ejb.EJB;
-import jakarta.ejb.Stateless;
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
+import jakarta.inject.Inject;
 import jakarta.mail.Message;
 import jakarta.mail.MessagingException;
+import jakarta.transaction.Transactional;
 import java.io.IOException;
 import java.util.List;
 import java.util.logging.Level;
@@ -27,15 +28,16 @@ import java.util.logging.Logger;
  *
  * @author rborowski
  */
-@Stateless
+@Transactional
+@ApplicationScoped
 public class ReservationManager {
 
-  @EJB
+  @Inject
   private Reservations reservations;
 
-  @EJB
+  @Inject
   private ReservationMailManager reservationMailManager;
-  
+
   public void confirmReservationSummaries(List<ReservationSummary> selectedReservations) {
     confirmReservations(toReservations(selectedReservations));
   }
@@ -68,7 +70,7 @@ public class ReservationManager {
     FacesContext.getCurrentInstance().addMessage(null,
             new FacesMessage("%d Buchungen bestätigt.".formatted(counter)));
   }
-  
+
   public void holdReservationSummaries(List<ReservationSummary> selectedReservations) {
     holdReservations(toReservations(selectedReservations));
   }
@@ -96,11 +98,11 @@ public class ReservationManager {
                 ex);
       }
     }
-    
+
     FacesContext.getCurrentInstance().addMessage(null,
             new FacesMessage("%d Buchungen geparkt.".formatted(counter)));
   }
-  
+
   public void cancelReservationSummaries(List<ReservationSummary> selectedReservations) {
     cancelReservations(toReservations(selectedReservations));
   }
@@ -108,7 +110,7 @@ public class ReservationManager {
   public void cancelReservations(List<Reservation> selectedReservations) {
     int counter = 0;
     for (Reservation r : selectedReservations) {
-      
+
       r.setStatus(ReservationStatus.CANCELED);
       reservations.save(r);
 
@@ -129,11 +131,11 @@ public class ReservationManager {
                 ex);
       }
     }
-    
+
     FacesContext.getCurrentInstance().addMessage(null,
             new FacesMessage("Buchungen storniert.".formatted(counter)));
   }
-  
+
   private List<Reservation> toReservations(List<ReservationSummary> reservationSummaries) {
     return reservationSummaries.stream()
             .map(r -> reservations.get(r.getId()))

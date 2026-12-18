@@ -10,11 +10,12 @@ import app.espai.dao.Seasons;
 import app.espai.model.PriceCategory;
 import app.espai.model.SeasonPriceTemplate;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 import java.math.BigDecimal;
 import java.util.List;
 import org.primefaces.PrimeFaces;
@@ -28,13 +29,13 @@ import rocks.xprs.types.Monetary;
 @RequestScoped
 public class SeasonPriceTemplateEditorView {
   
-  @EJB
+  @Inject
   private SeasonPriceTemplates priceTemplates;
   
-  @EJB
+  @Inject
   private PriceCategories priceCategories;
   
-  @EJB
+  @Inject
   private Seasons seasons;
   
   private SeasonPriceTemplate priceTemplate;
@@ -61,6 +62,7 @@ public class SeasonPriceTemplateEditorView {
     priceCategoryList = priceCategories.list().getItems();
   }
   
+  @Transactional
   public void save() {
     priceTemplates.save(priceTemplate);
     PrimeFaces.current().dialog().closeDynamic(priceTemplate);

@@ -27,13 +27,13 @@ import app.espai.model.TicketSummary;
 import app.espai.views.BaseView;
 import app.espai.views.Dialog;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -52,28 +52,28 @@ import rocks.xprs.runtime.exceptions.InvalidDataException;
 @RequestScoped
 public class ReservationDetailsView extends BaseView {
 
-  @EJB
+  @Inject
   private Reservations reservations;
 
-  @EJB
+  @Inject
   private ReservationTickets reservationTickets;
 
-  @EJB
+  @Inject
   private ReservationExtras reservationExtras;
 
-  @EJB
+  @Inject
   private ReservationMailManager mailManager;
 
-  @EJB
+  @Inject
   private EventTicketPrices prices;
 
-  @EJB
+  @Inject
   private HallCapacities hallCapacities;
 
   @Inject
   private jakarta.enterprise.event.Event<ReservationChangedEvent> reservationChangedEvent;
 
-  @EJB
+  @Inject
   private TicketSummaries ticketSummaries;
 
   private Reservation reservation;
@@ -115,6 +115,7 @@ public class ReservationDetailsView extends BaseView {
     aggregateTickets();
   }
 
+  @Transactional
   public void updateStatus() {
 
     Mail mail = switch (reservationStatus) {
@@ -168,6 +169,7 @@ public class ReservationDetailsView extends BaseView {
     }
   }
 
+  @Transactional
   public void delete() {
     reservations.delete(reservation);
     redirect("index.xhtml?seasonId=" + String.valueOf(reservation.getEvent().getSeason().getId()),

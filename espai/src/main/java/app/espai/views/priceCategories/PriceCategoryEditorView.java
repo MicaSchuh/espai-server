@@ -3,11 +3,12 @@ package app.espai.views.priceCategories;
 import app.espai.dao.PriceCategories;
 import app.espai.model.PriceCategory;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
 import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.view.ViewScoped;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import org.primefaces.PrimeFaces;
@@ -21,7 +22,7 @@ import rocks.xprs.types.Monetary;
 @ViewScoped
 public class PriceCategoryEditorView implements Serializable {
 
-  @EJB
+  @Inject
   private PriceCategories priceCategories;
 
   private PriceCategory priceCategory;
@@ -39,6 +40,7 @@ public class PriceCategoryEditorView implements Serializable {
     }
   }
 
+  @Transactional
   public void save() {
     priceCategories.save(priceCategory);
     PrimeFaces.current().dialog().closeDynamic(true);

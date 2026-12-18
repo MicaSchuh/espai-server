@@ -13,7 +13,7 @@ import app.espai.model.Production;
 import app.espai.model.Season;
 import app.espai.model.SeasonVenueProduction;
 import app.espai.model.Venue;
-import jakarta.ejb.EJB;
+import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
@@ -27,24 +27,24 @@ import java.util.List;
  *
  * @author rborowski
  */
-
+@RequestScoped
 @Path("/season/{seasonId}")
 @Produces(MediaType.APPLICATION_JSON)
 public class SeasonVenueProductionWebservice {
 
-  @EJB
+  @Inject
   private Seasons seasons;
 
-  @EJB
+  @Inject
   private Venues venues;
 
-  @EJB
+  @Inject
   private SeasonVenues seasonVenues;
 
-  @EJB
+  @Inject
   private Productions productions;
 
-  @EJB
+  @Inject
   private SeasonVenueProductions venueProductions;
 
   @Inject

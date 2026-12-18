@@ -25,11 +25,12 @@ import app.espai.views.BaseView;
 import app.espai.views.Dialog;
 import app.espai.views.SeasonContext;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -46,28 +47,28 @@ import rocks.xprs.runtime.db.PageableFilter;
 @RequestScoped
 public class SeasonSettingsView extends BaseView {
 
-  @EJB
+  @Inject
   private SeasonContext seasonContext;
 
-  @EJB
+  @Inject
   private Seasons seasons;
 
-  @EJB
+  @Inject
   private MailAccounts mailAccounts;
 
-  @EJB
+  @Inject
   private SeasonPriceTemplates priceTemplates;
   
-  @EJB
+  @Inject
   private Events events;
   
-  @EJB
+  @Inject
   private HallCapacities hallCapacities;
   
-  @EJB
+  @Inject
   private EventTicketPrices ticketPrices;
   
-  @EJB
+  @Inject
   private ReservationForms reservationForms;
 
   private Season currentSeason;
@@ -91,6 +92,7 @@ public class SeasonSettingsView extends BaseView {
     reservationFormList = reservationForms.list(reservationFormFilter).getItems();
   }
 
+  @Transactional
   public void save() {
     seasons.save(currentSeason);
 
@@ -113,11 +115,13 @@ public class SeasonSettingsView extends BaseView {
             Dialog.getDefaultOptions(500, 400), params);
   }
 
+  @Transactional
   public void deletePriceTemplate(SeasonPriceTemplate template) {
     priceTemplates.delete(template);
     init();
   }
   
+  @Transactional
   public void applyPriceTemplates() {
     SeasonPriceTemplateFilter seasonPriceTemplateFilter = new SeasonPriceTemplateFilter();
     seasonPriceTemplateFilter.setSeason(currentSeason);
@@ -192,6 +196,7 @@ public class SeasonSettingsView extends BaseView {
     FacesContext.getCurrentInstance().addMessage(null, new FacesMessage("Preise aktualisiert."));
   }
   
+  @Transactional
   public void toggleArchive() {
     currentSeason.setArchived(!currentSeason.isArchived());
     seasons.save(currentSeason);
@@ -200,6 +205,7 @@ public class SeasonSettingsView extends BaseView {
             null);
   }
   
+  @Transactional
   public void deleteSeason() {
     seasons.delete(currentSeason);
     redirect("../../index.xhtml", "Spielzeit wurde gelöscht.", null, FacesMessage.SEVERITY_INFO);

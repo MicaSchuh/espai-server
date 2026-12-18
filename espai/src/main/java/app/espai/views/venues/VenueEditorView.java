@@ -3,11 +3,12 @@ package app.espai.views.venues;
 import app.espai.dao.Venues;
 import app.espai.model.Venue;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 import org.primefaces.PrimeFaces;
 
 /**
@@ -18,7 +19,7 @@ import org.primefaces.PrimeFaces;
 @RequestScoped
 public class VenueEditorView {
 
-  @EJB
+  @Inject
   private Venues venues;
 
   private Venue venue;
@@ -35,6 +36,7 @@ public class VenueEditorView {
     }
   }
 
+  @Transactional
   public void save() {
     venue = venues.save(venue);
     PrimeFaces.current().dialog().closeDynamic(venue.getId());

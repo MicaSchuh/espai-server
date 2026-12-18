@@ -9,12 +9,13 @@ import app.espai.dao.Venues;
 import app.espai.model.SeasonVenue;
 import app.espai.views.BaseView;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 
 /**
  *
@@ -24,10 +25,10 @@ import jakarta.inject.Named;
 @RequestScoped
 public class SeasonVenueEditorView extends BaseView {
 
-  @EJB
+  @Inject
   private Venues venues;
 
-  @EJB
+  @Inject
   private SeasonVenues seasonVenues;
 
   private SeasonVenue seasonVenue;
@@ -44,6 +45,7 @@ public class SeasonVenueEditorView extends BaseView {
     seasonVenue = seasonVenues.get(Long.parseLong(seasonVenueIdParam));
   }
 
+  @Transactional
   public void save() {
     venues.save(seasonVenue.getVenue());
     seasonVenue = seasonVenues.save(seasonVenue);

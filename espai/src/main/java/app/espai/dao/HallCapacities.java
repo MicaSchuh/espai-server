@@ -7,31 +7,34 @@ package app.espai.dao;
 
 import app.espai.events.HallCapacityChangedEvent;
 import app.espai.model.HallCapacity;
-import jakarta.ejb.Stateless;
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 
 /**
  * DAO class for hallCapacity
  */
 @Named
-@Stateless
+@ApplicationScoped
 public class HallCapacities extends AbstractHallCapacities {
   
   @Inject
   private Event<HallCapacityChangedEvent> hallCapacityChangedEvent;
 
   @Override
+  @Transactional
   public HallCapacity save(HallCapacity hallCapacity) {
     hallCapacity = super.save(hallCapacity);
     hallCapacityChangedEvent.fire(new HallCapacityChangedEvent(hallCapacity));
     return hallCapacity;
   }
 
-  public void delete(HallCapacity seatCategory) {
-    super.delete(seatCategory);
-    hallCapacityChangedEvent.fire(new HallCapacityChangedEvent(seatCategory));
+  @Transactional
+  public void delete(HallCapacity hallCapacity) {
+    super.delete(hallCapacity);
+    hallCapacityChangedEvent.fire(new HallCapacityChangedEvent(hallCapacity));
   }
 
 }

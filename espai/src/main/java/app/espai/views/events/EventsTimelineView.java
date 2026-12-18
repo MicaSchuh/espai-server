@@ -1,15 +1,13 @@
 package app.espai.views.events;
 
 import app.espai.dao.Events;
-import app.espai.dao.Halls;
-import app.espai.dao.Venues;
 import app.espai.filter.EventFilter;
 import app.espai.model.Event;
 import app.espai.model.Hall;
 import app.espai.model.Venue;
 import app.espai.views.SeasonContext;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
+import jakarta.inject.Inject;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
@@ -24,10 +22,10 @@ import org.primefaces.model.timeline.TimelineModel;
  */
 public class EventsTimelineView {
 
-  @EJB
+  @Inject
   private SeasonContext seasonContext;
 
-  @EJB
+  @Inject
   private Events events;
 
   private List<Event> eventList;
@@ -55,11 +53,11 @@ public class EventsTimelineView {
             });
 
     List<Venue> venueSet = new LinkedList<>(hallMap.keySet());
-    venueSet.sort(Venues.DEFAULT_ORDER);
+    venueSet.sort(Venue.DEFAULT_ORDER);
 
     for (Venue v : venueSet) {
       List<String> hallIds = hallMap.get(v).stream()
-              .sorted(Halls.DEFAULT_ORDER)
+              .sorted(Hall.DEFAULT_ORDER)
               .map(h -> "h" + h.getId())
               .collect(Collectors.toList());
       model.addGroup(new TimelineGroup<>("v" + v.getId(), v.getName() + ", " + v.getCity(), "v" + v.getId(), 1, hallIds));

@@ -11,7 +11,10 @@ import java.util.List;
 public class SearchQuery {
 
   private String keyword;
+  private String query;
+  
   private List<SearchFacet> facets = new LinkedList<>();
+  private List<SearchStat> stats = new LinkedList<>();
   private int offset = 0;
   private int limit = 50;
 
@@ -31,6 +34,20 @@ public class SearchQuery {
   }
 
   /**
+   * @return the query
+   */
+  public String getQuery() {
+    return query;
+  }
+
+  /**
+   * @param query the query to set
+   */
+  public void setQuery(String query) {
+    this.query = query;
+  }
+
+  /**
    * @return the facets
    */
   public List<SearchFacet> getFacets() {
@@ -42,6 +59,20 @@ public class SearchQuery {
    */
   public void setFacets(List<SearchFacet> facets) {
     this.facets = facets;
+  }
+
+  /**
+   * @return the stats
+   */
+  public List<SearchStat> getStats() {
+    return stats;
+  }
+
+  /**
+   * @param stats the stats to set
+   */
+  public void setStats(List<SearchStat> stats) {
+    this.stats = stats;
   }
 
   /**

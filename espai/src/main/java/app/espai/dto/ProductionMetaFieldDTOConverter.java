@@ -5,8 +5,8 @@ import app.espai.dao.ProductionMetaFields;
 import app.espai.model.ProductionMetaField;
 import app.espai.sdk.model.FieldType;
 import app.espai.sdk.model.ProductionMetaFieldDTO;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 
 /**
  *
@@ -15,7 +15,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 @ApplicationScoped
 public class ProductionMetaFieldDTOConverter {
 
-  @EJB
+  @Inject
   private ProductionMetaFields metaFields;
 
   public ProductionMetaFieldDTO toDTO(ProductionMetaField metaField) {

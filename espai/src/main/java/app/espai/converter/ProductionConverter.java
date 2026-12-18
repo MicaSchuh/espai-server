@@ -2,12 +2,12 @@ package app.espai.converter;
 
 import app.espai.dao.Productions;
 import app.espai.model.Production;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.faces.component.UIComponent;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.convert.Converter;
 import jakarta.faces.convert.FacesConverter;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import rocks.xprs.runtime.exceptions.ResourceNotFoundException;
 
@@ -20,7 +20,7 @@ import rocks.xprs.runtime.exceptions.ResourceNotFoundException;
 @FacesConverter(forClass = Production.class)
 public class ProductionConverter implements Converter {
 
-  @EJB
+  @Inject
   private Productions productions;
 
   @Override

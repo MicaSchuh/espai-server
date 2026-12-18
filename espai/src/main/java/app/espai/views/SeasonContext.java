@@ -3,10 +3,10 @@ package app.espai.views;
 import app.espai.Constants;
 import app.espai.dao.Seasons;
 import app.espai.model.Season;
-import jakarta.ejb.EJB;
-import jakarta.ejb.Stateless;
+import jakarta.enterprise.context.RequestScoped;
 import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
 
 /**
@@ -14,10 +14,10 @@ import jakarta.inject.Named;
  * @author rborowski
  */
 @Named
-@Stateless
+@RequestScoped
 public class SeasonContext {
 
-  @EJB
+  @Inject
   private Seasons seasons;
 
   public Season getCurrentSeason() {

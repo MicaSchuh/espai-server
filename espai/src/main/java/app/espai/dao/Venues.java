@@ -6,17 +6,16 @@
 package app.espai.dao;
 
 import app.espai.model.Venue;
-import jakarta.ejb.Stateless;
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Named;
 import jakarta.persistence.TypedQuery;
-import java.util.Comparator;
 import java.util.List;
 
 /**
  * DAO class for venue
  */
 @Named
-@Stateless
+@ApplicationScoped
 public class Venues extends AbstractVenues {
 
   public Venue getBySlug(String slug) {
@@ -32,20 +31,5 @@ public class Venues extends AbstractVenues {
 
     return result.get(0);
   }
-
-  public static final Comparator<Venue> DEFAULT_ORDER = new Comparator<>() {
-    @Override
-    public int compare(Venue o1, Venue o2) {
-      if (o1 == null) {
-        return 1;
-      }
-
-      if (o2 == null) {
-        return -1;
-      }
-      return String.CASE_INSENSITIVE_ORDER.compare(
-              o1.getCity() + o1.getName(), o2.getCity() + o2.getName());
-    }
-  };
 
 }

@@ -1,5 +1,6 @@
 package app.espai.views.events;
 
+import app.espai.RequestParameters;
 import app.espai.dao.EventSerials;
 import app.espai.dao.Events;
 import app.espai.dao.Halls;
@@ -25,12 +26,13 @@ import app.espai.views.BaseView;
 import app.espai.views.SeasonContext;
 import app.espai.views.UserContext;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.view.ViewScoped;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 import java.io.Serializable;
 import java.util.List;
 import rocks.xprs.runtime.db.PageableFilter;
@@ -44,34 +46,34 @@ import rocks.xprs.runtime.exceptions.InvalidDataException;
 @ViewScoped
 public class EventEditorView extends BaseView implements Serializable {
 
-  @EJB
+  @Inject
   private UserContext userContext;
 
-  @EJB
+  @Inject
   private SeasonContext seasonContext;
 
-  @EJB
+  @Inject
   private Events events;
 
-  @EJB
+  @Inject
   private EventSerials eventSerials;
 
-  @EJB
+  @Inject
   private Halls halls;
 
-  @EJB
+  @Inject
   private Presenters presenters;
 
-  @EJB
+  @Inject
   private SeasonVenues seasonVenues;
 
-  @EJB
+  @Inject
   private SeasonProductions seasonProductions;
 
-  @EJB
+  @Inject
   private ProductionVersions productionVersions;
   
-  @EJB
+  @Inject
   private ReservationForms reservationForms;
 
   private Event event;
@@ -108,7 +110,6 @@ public class EventEditorView extends BaseView implements Serializable {
             : seasonVenues.listVenues(currentSeason);
 
     presenterList = presenters.list().getItems();
-    presenterList.sort(Presenters.DEFAULT_ORDER);
 
     productionList = seasonProductions.getProductions(currentSeason);
     
@@ -123,6 +124,9 @@ public class EventEditorView extends BaseView implements Serializable {
     if (eventIdParam == null) {
       event = new Event();
       event.setSeason(currentSeason);
+      
+      venue = venueList.get(0);
+      production = productionList.get(0);
 
       String parentEventIdParam = econtext.getRequestParameterMap().get("parentEventId");
       if (parentEventIdParam != null && parentEventIdParam.matches("\\d+")) {
@@ -134,22 +138,25 @@ public class EventEditorView extends BaseView implements Serializable {
 
         venue = parentEvent.getHall().getVenue();
         production = productionList.get(0);
-        onVenueChanged();
-        onProductionChanged();
       }
     } else {
       event = events.get(Long.parseLong(eventIdParam));
       venue = event.getHall() != null ? event.getHall().getVenue() : null;
-      onVenueChanged();
       production = event.getProduction() != null ? event.getProduction().getProduction() : null;
-      onProductionChanged();
     }
+    
+    onVenueChanged();
+    onProductionChanged();
   }
 
+  @Transactional
   public void save() {
     event = events.save(event);
     redirect(String.format("details.xhtml?seasonId=%s&eventId=%d", 
-            seasonContext.getCurrentSeason().getId(), event.getId()), 
+            seasonContext.getCurrentSeason().getId(), 
+            (RequestParameters.getParameter("parentEventId") != null) 
+                    ? event.getParentEvent().getId() 
+                    : event.getId()), 
             "Veranstaltung gespeichert.", 
             null, 
             FacesMessage.SEVERITY_INFO);
@@ -164,7 +171,7 @@ public class EventEditorView extends BaseView implements Serializable {
     hallFilter.setVenue(venue);
 
     hallList = halls.list(hallFilter).getItems();
-    hallList.sort(Halls.DEFAULT_ORDER);
+    hallList.sort(Hall.DEFAULT_ORDER);
   }
 
   public void onProductionChanged() {

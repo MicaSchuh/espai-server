@@ -5,8 +5,8 @@ import app.espai.filter.AttachmentFilter;
 import app.espai.model.Attachment;
 import static app.espai.model.AttachmentType.IMAGE;
 import static app.espai.model.AttachmentType.URL;
-import jakarta.ejb.EJB;
-import jakarta.ejb.Stateless;
+import jakarta.enterprise.context.RequestScoped;
+import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
@@ -25,13 +25,13 @@ import rocks.xprs.util.Streams;
  *
  * @author rborowski
  */
-@Stateless
+@RequestScoped
 @Path("attachments")
 public class AttachmentsWebservice {
 
   private Attachment DEFAULT_IMAGE;
 
-  @EJB
+  @Inject
   private Attachments attachments;
 
   @GET

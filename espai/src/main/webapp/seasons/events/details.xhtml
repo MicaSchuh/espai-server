@@ -48,6 +48,18 @@
 
               <dt><p:outputLabel value="Veranstaltung" /></dt>
               <dd><h:outputText value="#{eventDetailsView.event.production.fullName}" /></dd>
+              
+              <h:panelGroup rendered="#{eventDetailsView.event.parentEvent != null}">
+                <dt><p:outputLabel value="Übergeordnete Veranstaltung" /></dt>
+                <dd>
+                  <p:link value="#{eventDetailsView.event.parentEvent.production.fullName}"
+                          href="details.xhtml">
+                    <f:param name="seasonId" value="#{seasonContext.currentSeason.id}" />
+                    <f:param name="eventId" value="#{eventDetailsView.event.parentEvent.id}" />
+                  </p:link>
+                </dd>
+                
+              </h:panelGroup>
 
               <dt><p:outputLabel value="Spielstätte" /></dt>
               <dd>
@@ -196,9 +208,10 @@
         </p:tab>
         <p:tab title="Zusatzangebote">
           <div>
-            <p:commandButton value="hinzufügen" icon="pi pi-plus" action="#{eventDetailsView.addChildEvent}">
-              <p:ajax event="dialogReturn" listener="#{eventDetailsView.onEventChanged}" update="@form"/>
-            </p:commandButton>
+            <p:linkButton value="hinzufügen" icon="pi pi-plus" href="editor.xhtml">
+              <f:param name="seasonId" value="#{seasonContext.currentSeason.id}" />
+              <f:param name="parentEventId" value="#{eventDetailsView.event.id}" />
+            </p:linkButton>
           </div>
 
           <p:dataTable value="#{eventDetailsView.childEventList}"
@@ -217,12 +230,14 @@
             </p:column>
 
             <p:column style="width:150px" styleClass="text-right">
-              <p:commandButton title="bearbeiten"
-                               icon="pi pi-pencil"
-                               styleClass="ui-button-flat ui-rounded-button"
-                               action="#{eventDetailsView.editChildEvent(c.id)}">
-                <p:ajax event="dialogReturn" listener="#{eventDetailsView.onEventChanged}" update="@form"/>
-              </p:commandButton>
+              <p:linkButton  title="bearbeiten"
+                             icon="pi pi-pencil"
+                             styleClass="ui-button-flat ui-rounded-button"
+                             href="editor.xhtml">
+                <f:param name="seasonId" value="#{seasonContext.currentSeason.id}" />
+                <f:param name="eventId" value="#{c.id}" />
+                <f:param name="parentEventId" value="#{eventDetailsView.event.id}" />
+              </p:linkButton>
 
               <p:commandButton title="löschen"
                                icon="pi pi-trash"

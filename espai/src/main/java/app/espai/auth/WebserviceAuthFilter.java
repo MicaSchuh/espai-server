@@ -41,7 +41,8 @@ public class WebserviceAuthFilter implements Filter {
     HttpServletResponse httpResponse = (HttpServletResponse) response;
 
     if (securityContext.getCallerPrincipal() != null
-            || httpRequest.getRequestURI().contains("webservice/attachments")) { // TODO!
+            || httpRequest.getRequestURI().contains("webservice/attachments")
+            || httpRequest.getRequestURI().contains("webservice/suggest")) { // TODO!
       chain.doFilter(request, response);
       return;
     }

@@ -6,12 +6,16 @@ package app.espai.events;
 
 import app.espai.model.Reservation;
 import app.espai.model.ReservationStatus;
+import jakarta.json.bind.Jsonb;
+import jakarta.json.bind.JsonbBuilder;
 
 /**
  *
  * @author rborowski
  */
 public class ReservationChangedEvent {
+  
+  private static final Jsonb JSONB = JsonbBuilder.create();
 
   private ReservationStatus oldStatus;
   private ReservationStatus newStatus;
@@ -24,7 +28,7 @@ public class ReservationChangedEvent {
   public ReservationChangedEvent(Reservation reservation, ReservationStatus oldStatus,
           ReservationStatus newStatus) {
 
-    this.reservation = reservation;
+    this.reservation = JSONB.fromJson(JSONB.toJson(reservation), Reservation.class);
     this.oldStatus = oldStatus;
     this.newStatus = newStatus;
   }

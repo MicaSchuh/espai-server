@@ -11,24 +11,26 @@ import app.espai.filter.ReservationTicketFilter;
 import app.espai.model.Reservation;
 import app.espai.model.ReservationExtra;
 import app.espai.model.ReservationTicket;
-import jakarta.ejb.EJB;
-import jakarta.ejb.Stateless;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 import java.util.List;
 
 /**
  * DAO class for reservation
  */
 @Named
-@Stateless
+@ApplicationScoped
 public class Reservations extends AbstractReservations {
 
-  @EJB
-  public ReservationTickets reservationTickets;
+  @Inject
+  private ReservationTickets reservationTickets;
 
-  @EJB
-  public ReservationExtras reservationExtras;
+  @Inject
+  private ReservationExtras reservationExtras;
 
+  @Transactional
   public void delete(Reservation reservation) {
 
     // delete child reservations

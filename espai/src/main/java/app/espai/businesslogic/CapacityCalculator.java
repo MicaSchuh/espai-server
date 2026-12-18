@@ -9,17 +9,14 @@ import app.espai.dao.ReservationTickets;
 import app.espai.dao.Reservations;
 import app.espai.dao.SeatCategories;
 import app.espai.filter.HallCapacityFilter;
-import app.espai.filter.ReservationFilter;
-import app.espai.filter.ReservationTicketFilter;
 import app.espai.model.Event;
 import app.espai.model.Hall;
 import app.espai.model.HallCapacity;
-import app.espai.model.Reservation;
 import app.espai.model.ReservationStatus;
 import app.espai.model.ReservationTicket;
 import app.espai.model.SeatCategory;
-import jakarta.ejb.EJB;
-import jakarta.enterprise.context.RequestScoped;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -34,97 +31,83 @@ import java.util.stream.Collectors;
  * @author rborowski
  */
 @Named
-@RequestScoped
+@ApplicationScoped
 public class CapacityCalculator {
+  
+  private static final List<ReservationStatus> ACTIVE_STATUSES = List.of(
+        ReservationStatus.NEW,
+        ReservationStatus.HOLD,
+        ReservationStatus.CONFIRMED);
 
-  @EJB
+  @Inject
   private Reservations reservations;
 
-  @EJB
+  @Inject
   private ReservationTickets tickets;
 
-  @EJB
+  @Inject
   private SeatCategories seatCategories;
 
-  @EJB
+  @Inject
   private HallCapacities hallCapacities;
 
   public Map<Long, List<SeatCategory>> getSeats(List<Event> eventList) {
 
-    // get reservations and sold tickets
-    ReservationFilter reservationFilter = new ReservationFilter();
-    reservationFilter.setEvents(eventList);
-    reservationFilter.setStatuses(List.of(
-            ReservationStatus.NEW,
-            ReservationStatus.HOLD,
-            ReservationStatus.CONFIRMED));
-    List<Reservation> reservationList = reservations.list(reservationFilter).getItems();
+  if (eventList.isEmpty()) {
+    return Map.of();
+  }
 
-    ReservationTicketFilter ticketFilter = new ReservationTicketFilter();
-    ticketFilter.setReservations(reservationList);
-    List<ReservationTicket> ticketList = tickets.list(ticketFilter).getItems();
+  // sold tickets per event and seat category
+  Map<Event, Map<SeatCategory, Integer>> sold =
+          tickets.sumByEventAndCategory(eventList, ACTIVE_STATUSES);
 
-    // get hall and hall capacity
-    List<Hall> hallList = eventList.stream().map(Event::getHall).distinct().toList();
+  // get hall and hall capacity
+  List<Hall> hallList = eventList.stream().map(Event::getHall).distinct().toList();
 
-    HallCapacityFilter hallCapacityFilter = new HallCapacityFilter();
-    hallCapacityFilter.setHalls(hallList);
-    Map<Long, List<HallCapacity>> hallCapacityMap = hallCapacities.list(hallCapacityFilter)
-            .getItems().stream().collect(Collectors.groupingBy(s -> s.getHall().getId()));
+  HallCapacityFilter hallCapacityFilter = new HallCapacityFilter();
+  hallCapacityFilter.setHalls(hallList);
+  Map<Hall, List<HallCapacity>> hallCapacityMap = hallCapacities.list(hallCapacityFilter)
+          .getItems().stream().collect(Collectors.groupingBy(HallCapacity::getHall));
 
-    Map<Long, List<SeatCategory>> result = new LinkedHashMap<>();
+  Map<Long, List<SeatCategory>> result = new LinkedHashMap<>();
 
-    for (Event event : eventList) {
+  for (Event event : eventList) {
 
-      List<HallCapacity> hallCapacityList = hallCapacityMap.get(event.getHall().getId());
-      List<SeatCategory> eventSeats = new LinkedList<>();
+    Map<SeatCategory, Integer> soldTickets = sold.getOrDefault(event, Map.of());
+    List<SeatCategory> eventSeats = new LinkedList<>();
 
-      if (event.getParentEvent() == null) {
+    if (event.getParentEvent() == null) {
 
-        for (HallCapacity hallCapacity : hallCapacityList) {
-          SeatCategory currentSeatCategory = hallCapacity.getSeatCategory().duplicate();
-          currentSeatCategory.setPartOfTotalCapacity(hallCapacity.isPartOfTotalCapacity());
+      for (HallCapacity hc : hallCapacityMap.getOrDefault(event.getHall(), List.of())) {
+        SeatCategory currentSeatCategory = hc.getSeatCategory().duplicate();
+        currentSeatCategory.setPartOfTotalCapacity(hc.isPartOfTotalCapacity());
+        currentSeatCategory.setCapacity(Math.min(event.getCapacity(), hc.getCapacity()));
 
-          Map<Long, Integer> soldTickets = ticketList.stream()
-                  .filter(t -> t.getReservation().getEvent().equals(event))
-                  .collect(
-                          Collectors.toMap(
-                                  t -> t.getSeatCategory().getId(),
-                                  ReservationTicket::getAmount,
-                                  (a1, a2) -> a1 + a2));
+        int taken = soldTickets.getOrDefault(currentSeatCategory, 0);
+        currentSeatCategory.setSeatsTaken(taken);
+        currentSeatCategory.setSeatsAvailable(currentSeatCategory.getCapacity() - taken);
 
-          currentSeatCategory.setCapacity((event.getCapacity() < hallCapacity.getCapacity())
-                  ? event.getCapacity()
-                  : hallCapacity.getCapacity());
-
-          if (soldTickets.containsKey(currentSeatCategory.getId())) {
-            currentSeatCategory.setSeatsTaken(soldTickets.get(currentSeatCategory.getId()));
-            currentSeatCategory.setSeatsAvailable(
-                    currentSeatCategory.getCapacity() - currentSeatCategory.getSeatsTaken());
-          } else {
-            currentSeatCategory.setSeatsTaken(0);
-            currentSeatCategory.setSeatsAvailable(currentSeatCategory.getCapacity());
-          }
-
-          eventSeats.add(currentSeatCategory);
-        }
-      } else {
-        int totalSeatsTaken = ticketList.stream().collect(
-                Collectors.summingInt(ReservationTicket::getAmount));
-
-        SeatCategory commonSeatCategory = new SeatCategory();
-        commonSeatCategory.setName("Teilnehmer:innen");
-        commonSeatCategory.setCapacity(event.getCapacity());
-        commonSeatCategory.setSeatsTaken(totalSeatsTaken);
-        commonSeatCategory.setSeatsAvailable(event.getCapacity() - totalSeatsTaken);
-        eventSeats.add(commonSeatCategory);
+        eventSeats.add(currentSeatCategory);
       }
 
-      result.put(event.getId(), eventSeats);
+    } else {
+      int totalSeatsTaken = soldTickets.values().stream()
+              .mapToInt(Integer::intValue)
+              .sum();
+
+      SeatCategory commonSeatCategory = new SeatCategory();
+      commonSeatCategory.setName("Teilnehmer:innen");
+      commonSeatCategory.setCapacity(event.getCapacity());
+      commonSeatCategory.setSeatsTaken(totalSeatsTaken);
+      commonSeatCategory.setSeatsAvailable(event.getCapacity() - totalSeatsTaken);
+      eventSeats.add(commonSeatCategory);
     }
 
-    return result;
+    result.put(event.getId(), eventSeats);
   }
+
+  return result;
+}
 
   public List<SeatCategory> getSeats(Event event) {
 

@@ -8,20 +8,21 @@ package app.espai.dao;
 import app.espai.filter.LicenseConditionFilter;
 import app.espai.model.Agency;
 import app.espai.model.LicenseCondition;
-import jakarta.ejb.EJB;
-import jakarta.ejb.Stateless;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.persistence.TypedQuery;
+import jakarta.transaction.Transactional;
 import java.util.List;
 
 /**
  * DAO class for agency
  */
 @Named
-@Stateless
+@ApplicationScoped
 public class Agencies extends AbstractAgencies {
   
-  @EJB
+  @Inject
   private LicenseConditions licenseConditions;
 
   public Agency getByName(String name) {
@@ -38,6 +39,7 @@ public class Agencies extends AbstractAgencies {
     return result.get(0);
   }
   
+  @Transactional
   public void merge(Agency source, Agency target) {
      List<LicenseCondition> licenseList = getLicenses(source);
      for (LicenseCondition c : licenseList) {
@@ -48,6 +50,7 @@ public class Agencies extends AbstractAgencies {
      delete(source);
   }
   
+  @Transactional
   public void delete(Agency agency) {
     List<LicenseCondition> licenseList = getLicenses(agency);
      for (LicenseCondition c : licenseList) {

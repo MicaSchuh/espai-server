@@ -8,6 +8,7 @@ package app.espai.model;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Transient;
 import java.time.LocalDateTime;
+import java.util.Comparator;
 
 /**
  * Model class for event
@@ -48,4 +49,24 @@ public class Event extends AbstractEvent {
     
     return getSeason().getDefaultReservationForm();
   }
+  
+  public static final Comparator<Event> DEFAULT_ORDER = new Comparator<>() {
+
+    @Override
+    public int compare(Event o1, Event o2) {
+      String order1 = LocalDateTime.of(o1.getDate(), o1.getTime()).toString();
+      if (o1.getParentEvent() != null) {
+        order1 += "-" + String.valueOf(o1.getParentEvent().getId());
+      }
+      order1 += "-" + String.valueOf(o1.getId());
+
+      String order2 = LocalDateTime.of(o2.getDate(), o2.getTime()).toString();
+      if (o2.getParentEvent() != null) {
+        order2 += "-" + String.valueOf(o2.getParentEvent().getId());
+      }
+      order2 += "-" + String.valueOf(o2.getId());
+
+      return String.CASE_INSENSITIVE_ORDER.compare(order1, order2);
+    }
+  };
 }

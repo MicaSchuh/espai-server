@@ -1,47 +1,50 @@
 
 package app.espai.events;
 
+import jakarta.json.bind.Jsonb;
+import jakarta.json.bind.JsonbBuilder;
 import rocks.xprs.runtime.db.DataItem;
 
 /**
  *
  * @author rborowski
  */
-public class ItemChangeEvent {
+public class ItemChangedEvent {
 
+  private static final Jsonb JSONB = JsonbBuilder.create();
   public enum Type {CREATED, UPDATED, DELETED}
 
-  private DataItem dataItem;
+  private DataItem item;
   private Type type;
 
-  public ItemChangeEvent() {
+  public ItemChangedEvent() {
 
   }
 
-  public ItemChangeEvent(DataItem dataItem, Type type) {
-    this.dataItem = dataItem;
+  public ItemChangedEvent(DataItem item, Type type) {
+    this.item = (DataItem) JSONB.fromJson(JSONB.toJson(item), item.getClass());
     this.type = type;
   }
 
   public boolean isInstanceOf(Class<? extends DataItem> clazz) {
-    return dataItem != null && dataItem.getClass().isAssignableFrom(clazz);
+    return item != null && clazz.isAssignableFrom(item.getClass());
   }
 
   //<editor-fold defaultstate="collapsed" desc="Getters and Setters">
   /**
-   * @return the dataItem
+   * @return the item
    */
-  public DataItem getDataItem() {
-    return dataItem;
+  public DataItem getItem() {
+    return item;
   }
 
   /**
-   * @param dataItem the dataItem to set
+   * @param item the item to set
    */
-  public void setDataItem(DataItem dataItem) {
-    this.dataItem = dataItem;
+  public void setItem(DataItem item) {
+    this.item = item;
   }
-
+  
   /**
    * @return the type
    */
@@ -56,6 +59,5 @@ public class ItemChangeEvent {
     this.type = type;
   }
   //</editor-fold>
-
 
 }

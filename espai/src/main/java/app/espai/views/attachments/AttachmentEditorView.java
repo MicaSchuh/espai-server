@@ -4,12 +4,13 @@ import app.espai.dao.Attachments;
 import app.espai.model.Attachment;
 import app.espai.model.AttachmentType;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.view.ViewScoped;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 import java.io.IOException;
 import java.io.Serializable;
 import java.util.logging.Level;
@@ -25,7 +26,7 @@ import org.primefaces.model.file.UploadedFile;
 @ViewScoped
 public class AttachmentEditorView implements Serializable {
 
-  @EJB
+  @Inject
   private Attachments attachments;
 
   private Attachment attachment;
@@ -61,6 +62,7 @@ public class AttachmentEditorView implements Serializable {
     }
   }
 
+  @Transactional
   public void save() {
     try {
       if (uploadedFile != null) {

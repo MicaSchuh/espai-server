@@ -12,7 +12,7 @@ import app.espai.search.SearchFacet;
 import app.espai.search.SearchQuery;
 import app.espai.search.SearchResult;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
+import jakarta.inject.Inject;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Named;
 import java.io.IOException;
@@ -29,13 +29,13 @@ import java.util.logging.Logger;
 @ViewScoped
 public class ProductionIndexView implements Serializable {
 
-  @EJB
+  @Inject
   private ProductionIndexManager searchManager;
 
-  @EJB
+  @Inject
   private ProductionTypes productionTypes;
 
-  @EJB
+  @Inject
   private ProductionMetaFields metaFields;
 
   private SearchQuery searchQuery;

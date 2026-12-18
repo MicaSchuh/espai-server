@@ -4,8 +4,8 @@ package app.espai.dto;
 import app.espai.dao.Agencies;
 import app.espai.model.Agency;
 import app.espai.sdk.model.AgencyDTO;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 
 /**
  *
@@ -14,7 +14,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 @ApplicationScoped
 public class AgencyDTOConverter {
 
-  @EJB
+  @Inject
   private Agencies agencies;
 
   public AgencyDTO toDTO(Agency agency) {

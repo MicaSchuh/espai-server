@@ -3,7 +3,7 @@ package app.espai.views.mail;
 import app.espai.Mailer;
 import app.espai.views.SeasonContext;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
+import jakarta.inject.Inject;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -24,7 +24,7 @@ import rocks.xprs.mail.Mail;
 @RequestScoped
 public class MailEditorView {
 
-  @EJB
+  @Inject
   private SeasonContext seasonContext;
   
   private Mail mail;

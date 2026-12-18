@@ -7,8 +7,8 @@ import app.espai.model.ApiUser;
 import app.espai.model.GuiUser;
 import app.espai.views.UserContext;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.RequestScoped;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import java.util.List;
 
@@ -20,11 +20,11 @@ import java.util.List;
 @RequestScoped
 public class ProfileEditorView {
 
-  @EJB
+  @Inject
   private UserContext userContext;
 
 
-  @EJB
+  @Inject
   private ApiUsers apiUsers;
 
   private GuiUser user;
@@ -37,10 +37,6 @@ public class ProfileEditorView {
 
     ApiUserFilter apiUserFilter = new ApiUserFilter();
     apiUserList = apiUsers.list(apiUserFilter).getItems();
-  }
-
-  public void saveUser() {
-
   }
 
   //<editor-fold defaultstate="collapsed" desc="Getters and Setters">

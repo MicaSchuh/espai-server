@@ -4,6 +4,7 @@
  */
 package app.espai.dao;
 
+import app.espai.events.ItemChangedEvent;
 import app.espai.filter.EventFilter;
 import app.espai.filter.ReservationFilter;
 import app.espai.model.Event;
@@ -11,64 +12,109 @@ import app.espai.model.Production;
 import app.espai.model.ProductionType;
 import app.espai.model.Reservation;
 import app.espai.model.Season;
-import jakarta.ejb.EJB;
-import jakarta.ejb.Stateless;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.persistence.TypedQuery;
+import jakarta.transaction.Transactional;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.Comparator;
 import java.util.List;
 
 /**
  * DAO class for event
  */
 @Named
-@Stateless
+@ApplicationScoped
 public class Events extends AbstractEvents {
 
-  @EJB
+  @Inject
   private Reservations reservations;
 
-  public static final Comparator<Event> DEFAULT_ORDER = new Comparator<>() {
+  @Inject
+  private jakarta.enterprise.event.Event<ItemChangedEvent> itemChangeEvent;
 
-    @Override
-    public int compare(Event o1, Event o2) {
-      String order1 = LocalDateTime.of(o1.getDate(), o1.getTime()).toString();
-      if (o1.getParentEvent() != null) {
-        order1 += "-" + String.valueOf(o1.getParentEvent().getId());
-      }
-      order1 += "-" + String.valueOf(o1.getId());
+  public List<Event> listById(List<Long> ids) {
+    TypedQuery<Event> query = em.createQuery(
+            "SELECT e FROM Event e "
+            + "WHERE e.id IN :ids",
+            Event.class);
 
-      String order2 = LocalDateTime.of(o2.getDate(), o2.getTime()).toString();
-      if (o2.getParentEvent() != null) {
-        order2 += "-" + String.valueOf(o2.getParentEvent().getId());
-      }
-      order2 += "-" + String.valueOf(o2.getId());
+    query.setParameter("ids", ids);
 
-      return String.CASE_INSENSITIVE_ORDER.compare(order1, order2);
-    }
-  };
+    return query.getResultList();
+  }
 
-  public List<Production> listDistinctProductions(Season season, 
+  public List<Event> listByProduction(Production production) {
+    TypedQuery<Event> query = em.createQuery(
+            "SELECT e FROM Event e "
+            + "WHERE e.production.production = :production",
+            Event.class);
+
+    query.setParameter("production", production);
+
+    return query.getResultList();
+  }
+
+  public List<Production> listDistinctProductions(Season season,
           ProductionType productionType, LocalDate since) {
-    
-    TypedQuery<Production> query = em.createQuery(
+
+    StringBuilder queryBuilder = new StringBuilder(
             "SELECT DISTINCT e.production.production FROM Event e "
-            + "WHERE e.season = :season AND e.parentEvent IS NULL "
-                    + "AND e.production.production.productionType = :productionType "
-                    + "AND e.hidden = :hidden AND e.date > :since",
-            Production.class);
+            + "WHERE e.season = :season AND e.parentEvent IS NULL ");
+
+    if (productionType != null) {
+      queryBuilder.append("AND e.production.production.productionType = :productionType ");
+    }
+
+    if (since != null) {
+      queryBuilder.append("AND e.hidden = :hidden AND e.date > :since");
+    }
+
+    TypedQuery<Production> query = em.createQuery(queryBuilder.toString(), Production.class);
     query.setParameter("season", season);
-    query.setParameter("productionType", productionType);
     query.setParameter("hidden", false);
-    query.setParameter("since", since);
+
+    if (productionType != null) {
+      query.setParameter("productionType", productionType);
+    }
+
+    if (since != null) {
+      query.setParameter("since", since);
+    }
+
     List<Production> productionList = query.getResultList();
-    productionList.sort(Productions.DEFAULT_ORDER);
+    productionList.sort(Production.DEFAULT_ORDER);
 
     return productionList;
   }
 
+  public boolean hasChildEvents(Event event) {
+    TypedQuery<Event> query = em.createQuery(
+            "SELECT e FROM Event e WHERE e.parentEvent = :event",
+            Event.class);
+
+    query.setParameter("event", event);
+
+    return !query.getResultList().isEmpty();
+  }
+
+  @Override
+  @Transactional
+  public Event save(Event value) {
+
+    ItemChangedEvent.Type type = value.getId() == null
+            ? ItemChangedEvent.Type.CREATED
+            : ItemChangedEvent.Type.UPDATED;
+
+    Event result = super.save(value);
+
+    ItemChangedEvent changeEvent = new ItemChangedEvent(result, type);
+    itemChangeEvent.fire(changeEvent);
+
+    return result;
+  }
+
+  @Transactional
   public void delete(Event event) {
 
     // delete child events
@@ -89,7 +135,9 @@ public class Events extends AbstractEvents {
     }
 
     // delete event
+    ItemChangedEvent changeEvent = new ItemChangedEvent(event, ItemChangedEvent.Type.DELETED);
     super.delete(event);
+    itemChangeEvent.fire(changeEvent);
   }
 
 }

@@ -15,7 +15,6 @@ import app.espai.model.EventTicketPrice;
 import app.espai.model.SeatCategory;
 import app.espai.sdk.model.EventDTO;
 import app.espai.sdk.model.EventTicketPriceDTO;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.util.List;
@@ -28,10 +27,10 @@ import java.util.stream.Collectors;
 @ApplicationScoped
 public class EventDTOConverter {
 
-  @EJB
+  @Inject
   private Events events;
 
-  @EJB
+  @Inject
   private EventTicketPrices prices;
 
   @Inject

@@ -22,8 +22,7 @@ import app.espai.sdk.model.ListResult;
 import app.espai.sdk.model.ProductionDTO;
 import app.espai.sdk.model.ValidationError;
 import app.espai.webservice.auth.RequireManager;
-import jakarta.ejb.EJB;
-import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Validation;
@@ -65,26 +64,26 @@ import rocks.xprs.runtime.db.PageableList;
  *
  * @author rborowski
  */
-@ApplicationScoped
+@RequestScoped
 @Path("/productions/")
 public class CatalogProductionWebservice {
 
-  @EJB
+  @Inject
   private Productions productions;
 
-  @EJB
+  @Inject
   private ProductionMetaValues metaValues;
 
-  @EJB
+  @Inject
   private ProductionVersions versions;
 
-  @EJB
+  @Inject
   private Attachments attachments;
 
-  @EJB
+  @Inject
   private LicenseConditions licenses;
 
-  @EJB
+  @Inject
   private Agencies agencies;
 
   @Inject

@@ -8,7 +8,7 @@ import app.espai.dao.ReservationForms;
 import app.espai.filter.ReservationFormFilter;
 import app.espai.model.ReservationForm;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
+import jakarta.inject.Inject;
 import jakarta.faces.event.ValueChangeEvent;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Named;
@@ -24,7 +24,7 @@ import rocks.xprs.runtime.db.PageableFilter;
 @ViewScoped
 public class ReservationFormIndexView implements Serializable {
   
-  @EJB
+  @Inject
   private ReservationForms reservationForms;
   
   private List<ReservationForm> formList;

@@ -22,11 +22,12 @@ import app.espai.views.SeasonContext;
 import app.espai.views.UserContext;
 import app.espai.views.VenueContext;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.view.ViewScoped;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 import jakarta.ws.rs.BadRequestException;
 import java.io.IOException;
 import java.io.Serializable;
@@ -44,28 +45,28 @@ import java.util.stream.Collectors;
 @ViewScoped
 public class ProgrammingView extends BaseView implements Serializable {
 
-  @EJB
+  @Inject
   private SeasonContext seasonContext;
 
-  @EJB
+  @Inject
   private VenueContext venueContext;
 
-  @EJB
+  @Inject
   private SeasonVenues seasonVenus;
 
-  @EJB
+  @Inject
   private UserContext userContext;
 
-  @EJB
+  @Inject
   private Halls halls;
 
-  @EJB
+  @Inject
   private Events events;
 
-  @EJB
+  @Inject
   private ProductionVersions productionVersions;
 
-  @EJB
+  @Inject
   private SeasonVenueProductions productions;
 
   private Season currentSeason;
@@ -117,7 +118,7 @@ public class ProgrammingView extends BaseView implements Serializable {
     hallFilter.setVenue(currentVenue);
 
     hallList = halls.list(hallFilter).getItems();
-    hallList.sort(Halls.DEFAULT_ORDER);
+    hallList.sort(Hall.DEFAULT_ORDER);
 
     EventFilter eventFilter = new EventFilter();
     eventFilter.setSeason(seasonContext.getCurrentSeason());
@@ -174,6 +175,7 @@ public class ProgrammingView extends BaseView implements Serializable {
     }
   }
 
+  @Transactional
   public void deleteEvent(int index) {
     if (!eventList.isEmpty() && index >= 0 && index < eventList.size()) {
       Event s = eventList.get(index);
@@ -184,6 +186,7 @@ public class ProgrammingView extends BaseView implements Serializable {
     }
   }
 
+  @Transactional
   public void save() {
     for (Event e : eventList) {
       if (e.getDate() != null && e.getTime()!= null) {

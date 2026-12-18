@@ -46,7 +46,7 @@
     <dependency>
       <groupId>org.primefaces</groupId>
       <artifactId>primefaces</artifactId>
-      <version>12.0.0</version>
+      <version>12.0.17</version>
       <classifier>jakarta</classifier>
     </dependency>
 
@@ -60,7 +60,13 @@
     <dependency>
       <groupId>org.apache.solr</groupId>
       <artifactId>solr-solrj</artifactId>
-      <version>10.0.0</version>
+      <version>10.1.0</version>
+    </dependency>
+    
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-jdk14</artifactId>
+      <version>2.0.20</version>
     </dependency>
 
     <!-- Parsing and Writing data -->
@@ -92,13 +98,13 @@
     <dependency>
       <groupId>rocks.xprs</groupId>
       <artifactId>runtime.sdk</artifactId>
-      <version>0.3.0</version>
+      <version>2026.12</version>
     </dependency>
 
     <dependency>
       <groupId>rocks.xprs</groupId>
       <artifactId>commons.mvc</artifactId>
-      <version>2022.11</version>
+      <version>2026.12</version>
     </dependency>
 
   </dependencies>
@@ -143,12 +149,9 @@
               <!-- USE GENERATORS -->
               <generators>
                 <generator>rocks.xprs.generators.ee.ModelGenerator</generator>
-                <generator>rocks.xprs.generators.ee.FilterGenerator</generator><!--
-                <generator>rocks.xprs.generators.db.ValidatorGenerator</generator>-->
+                <generator>rocks.xprs.generators.ee.FilterGenerator</generator>
                 <generator>rocks.xprs.generators.ee.DaoGenerator</generator>
-                <!--<generator>rocks.xprs.generators.db.OrmXmlGenerator</generator>-->
                 <generator>rocks.xprs.generators.ee.SqlGenerator</generator>
-                <!--<generator>rocks.xprs.generators.localization.ResourceKeysGenerator</generator>-->
               </generators>
             </configuration>
           </execution>
@@ -164,7 +167,7 @@
           <dependency>
             <groupId>rocks.xprs</groupId>
             <artifactId>generators</artifactId>
-            <version>2026.06</version>
+            <version>2026.12</version>
           </dependency>
         </dependencies>
       </plugin>

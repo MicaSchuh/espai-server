@@ -13,9 +13,10 @@ import app.espai.views.Dialog;
 import app.espai.views.SeasonContext;
 import app.espai.views.UserContext;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.RequestScoped;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -33,19 +34,19 @@ import org.primefaces.model.DialogFrameworkOptions;
 @RequestScoped
 public class SeasonVenueIndexView {
 
-  @EJB
+  @Inject
   private SeasonContext seasonContext;
 
-  @EJB
+  @Inject
   private UserContext userContext;
 
-  @EJB
+  @Inject
   private Events events;
 
-  @EJB
+  @Inject
   private Halls halls;
 
-  @EJB
+  @Inject
   private SeasonVenues seasonVenues;
 
   private List<SeasonVenue> venueList;
@@ -108,6 +109,7 @@ public class SeasonVenueIndexView {
             params);
   }
 
+  @Transactional
   public void deleteVenues() {
     for (ListIterator<SeasonVenue> i = selectedVenues.listIterator(); i.hasNext();) {
       seasonVenues.delete(i.next());

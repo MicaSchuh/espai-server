@@ -2,7 +2,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package app.espai.views.seatCategories;
+package app.espai.views.hallCapacities;
 
 import app.espai.dao.HallCapacities;
 import app.espai.dao.Halls;
@@ -12,11 +12,12 @@ import app.espai.model.Hall;
 import app.espai.model.HallCapacity;
 import app.espai.model.SeatCategory;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 import java.util.List;
 import org.primefaces.PrimeFaces;
 
@@ -28,13 +29,13 @@ import org.primefaces.PrimeFaces;
 @RequestScoped
 public class HallCapacityEditorView {
 
-  @EJB
+  @Inject
   private Halls halls;
 
-  @EJB
+  @Inject
   private HallCapacities hallCapacities;
   
-  @EJB
+  @Inject
   private SeatCategories seatCategories;
 
   private Hall hall;
@@ -69,6 +70,7 @@ public class HallCapacityEditorView {
     seatCategoryList = seatCategories.list(new SeatCategoryFilter()).getItems();
   }
 
+  @Transactional
   public void save() {
     hallCapacities.save(hallCapacity);
     PrimeFaces.current().dialog().closeDynamic(null);

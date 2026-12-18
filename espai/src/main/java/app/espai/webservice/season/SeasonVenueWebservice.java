@@ -17,7 +17,7 @@ import app.espai.model.Venue;
 import app.espai.sdk.model.HallDTO;
 import app.espai.sdk.model.ProductionDTO;
 import app.espai.sdk.model.SeasonVenueDTO;
-import jakarta.ejb.EJB;
+import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
@@ -32,23 +32,24 @@ import rocks.xprs.runtime.db.PageableList;
  *
  * @author rborowski
  */
+@RequestScoped
 @Path("/season/{seasonId}/venues")
 @Produces(MediaType.APPLICATION_JSON)
 public class SeasonVenueWebservice {
 
-  @EJB
+  @Inject
   private Seasons seasons;
 
-  @EJB
+  @Inject
   private Venues venues;
 
-  @EJB
+  @Inject
   private Halls halls;
 
-  @EJB
+  @Inject
   private SeasonVenues seasonVenues;
 
-  @EJB
+  @Inject
   private SeasonVenueProductions seasonProductions;
 
   @Inject

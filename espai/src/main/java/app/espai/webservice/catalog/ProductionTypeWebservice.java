@@ -3,8 +3,7 @@ package app.espai.webservice.catalog;
 import app.espai.dao.ProductionTypes;
 import app.espai.dto.ProductionTypeDTOConverter;
 import app.espai.model.ProductionType;
-import jakarta.ejb.EJB;
-import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
@@ -17,11 +16,11 @@ import java.util.List;
  *
  * @author rborowski
  */
-@ApplicationScoped
+@RequestScoped
 @Path("/productionTypes")
 public class ProductionTypeWebservice {
 
-  @EJB
+  @Inject
   private ProductionTypes productionTypes;
 
   @Inject

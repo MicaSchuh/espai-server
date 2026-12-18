@@ -30,10 +30,11 @@ import app.espai.model.Venue;
 import app.espai.views.BaseView;
 import app.espai.views.SeasonContext;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.view.ViewScoped;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -55,34 +56,34 @@ import rocks.xprs.types.Monetary;
 @ViewScoped
 public class ReservationEditorView extends BaseView implements Serializable {
 
-  @EJB
+  @Inject
   private SeasonContext seasonContext;
 
-  @EJB
+  @Inject
   private Reservations reservations;
 
-  @EJB
+  @Inject
   private ReservationTickets reservationTickets;
 
-  @EJB
+  @Inject
   private ReservationExtras reservationExtras;
 
-  @EJB
+  @Inject
   private ReservationSummaries reservationSummaries;
 
-  @EJB
+  @Inject
   private SeasonVenues seasonVenues;
 
-  @EJB
+  @Inject
   private Halls halls;
 
-  @EJB
+  @Inject
   private HallCapacities hallCapacities;
 
-  @EJB
+  @Inject
   private PriceCategories priceCategories;
 
-  @EJB
+  @Inject
   private Events events;
 
   private Reservation reservation;
@@ -162,6 +163,7 @@ public class ReservationEditorView extends BaseView implements Serializable {
             .ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT));
   }
 
+  @Transactional
   public void save() {
 
     // save main reservation
@@ -242,7 +244,7 @@ public class ReservationEditorView extends BaseView implements Serializable {
     eventFilter.setHalls(hallList);
     eventFilter.setSeason(seasonContext.getCurrentSeason());
     eventList = events.list(eventFilter).getItems();
-    eventList.sort(Events.DEFAULT_ORDER);
+    eventList.sort(Event.DEFAULT_ORDER);
 
     List<TicketStatistic> ticketSales = reservationSummaries.getTicketSales(eventList);
     seatsAvailable = new HashMap<>();
@@ -284,6 +286,7 @@ public class ReservationEditorView extends BaseView implements Serializable {
 
   }
 
+  @Transactional
   public void removeTickets(int index) {
     if (index >= 0 && index < ticketList.size()) {
       ReservationTicket ticket = ticketList.get(index);
@@ -299,6 +302,7 @@ public class ReservationEditorView extends BaseView implements Serializable {
     extraList.add(new ReservationExtra());
   }
 
+  @Transactional
   public void removeExtra(int index) {
     if (index >= 0 && index < extraList.size()) {
       ReservationExtra extra = extraList.get(index);

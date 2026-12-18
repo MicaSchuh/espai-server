@@ -5,9 +5,10 @@ import app.espai.model.PriceCategory;
 import app.espai.views.BaseView;
 import app.espai.views.Dialog;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.RequestScoped;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -22,7 +23,7 @@ import org.primefaces.PrimeFaces;
 @RequestScoped
 public class PriceCategoryIndexView extends BaseView {
 
-  @EJB
+  @Inject
   private PriceCategories priceCategories;
 
   private List<? extends PriceCategory> priceCategoryList;
@@ -30,7 +31,7 @@ public class PriceCategoryIndexView extends BaseView {
   @PostConstruct
   public void init() {
     priceCategoryList = priceCategories.list().getItems();
-    priceCategoryList.sort(PriceCategories.DEFAULT_ORDER);
+    priceCategoryList.sort(PriceCategory.DEFAULT_ORDER);
   }
 
   public void addCategory() {
@@ -43,6 +44,7 @@ public class PriceCategoryIndexView extends BaseView {
     PrimeFaces.current().dialog().openDynamic("editor", Dialog.getDefaultOptions(400, 400), params);
   }
 
+  @Transactional
   public void deleteCategory(Long id) {
     PriceCategory priceCategory = priceCategories.get(id);
     priceCategories.delete(priceCategory);

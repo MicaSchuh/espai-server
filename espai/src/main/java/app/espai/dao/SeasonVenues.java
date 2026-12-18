@@ -8,7 +8,7 @@ package app.espai.dao;
 import app.espai.model.Season;
 import app.espai.model.SeasonVenue;
 import app.espai.model.Venue;
-import jakarta.ejb.Stateless;
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Named;
 import jakarta.persistence.TypedQuery;
 import java.util.List;
@@ -17,7 +17,7 @@ import java.util.List;
  * DAO class for seasonVenue
  */
 @Named
-@Stateless
+@ApplicationScoped
 public class SeasonVenues extends AbstractSeasonVenues {
 
   public SeasonVenue getVenue(Season season, Venue venue) {

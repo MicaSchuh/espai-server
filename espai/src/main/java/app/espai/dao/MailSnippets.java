@@ -5,14 +5,14 @@
 
 package app.espai.dao;
 
-import jakarta.ejb.Stateless;
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Named;
 
 /**
  * DAO class for mailSnippet
  */
 @Named
-@Stateless
+@ApplicationScoped
 public class MailSnippets extends AbstractMailSnippets {
 
 }

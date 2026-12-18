@@ -18,8 +18,9 @@ import app.espai.model.Production;
 import app.espai.model.Season;
 import app.espai.model.Venue;
 import app.espai.sdk.model.EventDTO;
-import jakarta.ejb.EJB;
+import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
@@ -38,32 +39,33 @@ import rocks.xprs.runtime.db.Range;
  *
  * @author rborowski
  */
+@RequestScoped
 @Path("/season/{seasonId}/events")
 @Produces(MediaType.APPLICATION_JSON)
 public class SeasonEventWebservice {
 
-  @EJB
+  @Inject
   private Events events;
 
-  @EJB
+  @Inject
   private Seasons seasons;
 
-  @EJB
+  @Inject
   private Venues venues;
 
-  @EJB
+  @Inject
   private Halls halls;
 
-  @EJB
+  @Inject
   private Productions productions;
 
-  @EJB
+  @Inject
   private ProductionVersions productionVersions;
 
-  @EJB
+  @Inject
   private ProductionTypes productionTypes;
 
-  @EJB
+  @Inject
   private EventSerials eventSerials;
 
   @Inject
@@ -158,7 +160,7 @@ public class SeasonEventWebservice {
       return new LinkedList<>();
     }
 
-    eventList.sort(Events.DEFAULT_ORDER);
+    eventList.sort(Event.DEFAULT_ORDER);
 
     if ("auto".equals(dateString)) {
       final LocalDate filterDate;
@@ -177,6 +179,7 @@ public class SeasonEventWebservice {
   }
 
   @POST
+  @Transactional
   public EventDTO create(@PathParam("seasonId") Long seasonId, EventDTO eventDTO) {
     
     eventDTO.setId(null);

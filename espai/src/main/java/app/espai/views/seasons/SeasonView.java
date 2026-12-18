@@ -7,7 +7,7 @@ import app.espai.model.Season;
 import app.espai.views.BaseView;
 import app.espai.views.SeasonContext;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
+import jakarta.inject.Inject;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
@@ -27,10 +27,10 @@ import rocks.xprs.runtime.db.PageableFilter;
 @RequestScoped
 public class SeasonView extends BaseView {
 
-  @EJB
+  @Inject
   private SeasonContext seasonContext;
 
-  @EJB
+  @Inject
   private Seasons seasons;
 
   private Season selectedSeason;

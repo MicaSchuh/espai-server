@@ -3,16 +3,15 @@ package app.espai.views.users;
 import app.espai.dao.Users;
 import app.espai.model.GuiUser;
 import jakarta.annotation.Resource;
-import jakarta.ejb.Asynchronous;
-import jakarta.ejb.EJB;
-import jakarta.ejb.Stateless;
+import jakarta.enterprise.concurrent.Asynchronous;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.mail.MessagingException;
 import jakarta.mail.Session;
 import java.io.IOException;
 import java.util.Date;
 import java.util.UUID;
-import java.util.concurrent.Future;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.eclipse.microprofile.config.Config;
@@ -26,13 +25,13 @@ import rocks.xprs.security.Pbkdf2Hash;
  * @author rborowski
  */
 @Named
-@Stateless
+@ApplicationScoped
 public class UserPasswordManager {
 
   @Resource(lookup = "mail/espai")
   private Session mailSession;
 
-  @EJB
+  @Inject
   private Users users;
 
   public void setPassword(GuiUser user, String password) {
@@ -46,7 +45,7 @@ public class UserPasswordManager {
   }
 
   @Asynchronous
-  public Future<Void> resetPassword(GuiUser user) {
+  public void resetPassword(GuiUser user) {
 
     try {
       user.setResetToken(UUID.randomUUID().toString());
@@ -83,7 +82,6 @@ Ihr Team der Schulkinowochen Sachsen
       Logger.getLogger(UserPasswordManager.class.getName()).log(
               Level.SEVERE, "Password reset mail not sent.", ex);
     }
-    return null;
 
   }
 }

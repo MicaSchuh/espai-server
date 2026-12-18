@@ -4,12 +4,13 @@ import app.espai.dao.GuiUsers;
 import app.espai.model.GuiUser;
 import app.espai.views.users.UserPasswordManager;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.transaction.Transactional;
 import java.io.IOException;
 import java.io.Serializable;
 import java.util.Date;
@@ -22,10 +23,10 @@ import java.util.Date;
 @RequestScoped
 public class ResetPasswordView implements Serializable {
 
-  @EJB
+  @Inject
   private GuiUsers users;
 
-  @EJB
+  @Inject
   private UserPasswordManager userPasswordManager;
 
   private GuiUser user;
@@ -54,6 +55,7 @@ public class ResetPasswordView implements Serializable {
     }
   }
 
+  @Transactional
   public void updatePassword() throws IOException {
 
     FacesContext context = FacesContext.getCurrentInstance();

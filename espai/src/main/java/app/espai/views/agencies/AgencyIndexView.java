@@ -8,8 +8,8 @@ import app.espai.dao.Agencies;
 import app.espai.filter.AgencyFilter;
 import app.espai.model.Agency;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.RequestScoped;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import java.util.List;
 import rocks.xprs.runtime.db.PageableFilter;
@@ -22,7 +22,7 @@ import rocks.xprs.runtime.db.PageableFilter;
 @RequestScoped
 public class AgencyIndexView {
 
-  @EJB
+  @Inject
   private Agencies agencies;
   
   private List<Agency> agencyList;

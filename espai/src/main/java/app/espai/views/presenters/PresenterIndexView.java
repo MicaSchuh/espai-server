@@ -3,8 +3,8 @@ package app.espai.views.presenters;
 import app.espai.dao.Presenters;
 import app.espai.model.Presenter;
 import jakarta.annotation.PostConstruct;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.RequestScoped;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import java.util.List;
 
@@ -16,7 +16,7 @@ import java.util.List;
 @RequestScoped
 public class PresenterIndexView {
 
-  @EJB
+  @Inject
   private Presenters presenters;
 
   private List<? extends Presenter> presenterList;
@@ -24,7 +24,7 @@ public class PresenterIndexView {
   @PostConstruct
   public void init() {
     presenterList = presenters.list().getItems();
-    presenterList.sort(Presenters.DEFAULT_ORDER);
+    presenterList.sort(Presenter.DEFAULT_ORDER);
   }
 
   //<editor-fold defaultstate="collapsed" desc="Getters and Setters">

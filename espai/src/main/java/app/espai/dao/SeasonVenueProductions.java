@@ -9,7 +9,7 @@ import app.espai.model.Production;
 import app.espai.model.Season;
 import app.espai.model.SeasonVenueProduction;
 import app.espai.model.Venue;
-import jakarta.ejb.Stateless;
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Named;
 import jakarta.persistence.TypedQuery;
 
@@ -17,7 +17,7 @@ import jakarta.persistence.TypedQuery;
  * DAO class for seasonVenueProduction
  */
 @Named
-@Stateless
+@ApplicationScoped
 public class SeasonVenueProductions extends AbstractSeasonVenueProductions {
 
   public boolean exists(Season season, Venue venue, Production production) {

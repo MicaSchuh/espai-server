@@ -2,12 +2,12 @@ package app.espai.converter;
 
 import app.espai.dao.Seasons;
 import app.espai.model.Season;
-import jakarta.ejb.EJB;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.faces.component.UIComponent;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.convert.Converter;
 import jakarta.faces.convert.FacesConverter;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import rocks.xprs.runtime.exceptions.ResourceNotFoundException;
 
@@ -20,7 +20,7 @@ import rocks.xprs.runtime.exceptions.ResourceNotFoundException;
 @FacesConverter(forClass = Season.class)
 public class SeasonConverter implements Converter {
 
-  @EJB
+  @Inject
   private Seasons seasons;
 
   @Override
