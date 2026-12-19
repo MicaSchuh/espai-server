@@ -30,7 +30,9 @@
       </div>
 
       <div class="mb-3">
-        <p:commandButton action="#{productionEditorView.save}" value="speichern" />
+        <p:messages id="saveMessages" />
+        <p:commandButton action="#{productionEditorView.save}" value="speichern"
+                         process="@form" update="saveMessages" />
       </div>
 
 
@@ -207,24 +209,25 @@
                   <c:when test="#{currentField.field.fieldType == 'DATE'}">
                     <p:outputLabel for="metafield-#{fieldStat.index}"
                                    value="#{currentField.field.label}" />
-                    <p:inputMask id="metafield-#{fieldStat.index}"
+                    <p:inputText id="metafield-#{fieldStat.index}"
                                  value="#{currentField.value.formattedValue}"
-                                 mask="99.99.9999"
+                                 placeholder="TT.MM.JJJJ"
                                  label="#{currentField.field.label}">
-                      <f:convertDateTime type="localDate" pattern="dd.MM.yyyy" />
-                    </p:inputMask>
+                      <f:converter converterId="productionMetaDate" />
+                    </p:inputText>
                     <h:message for="metafield-#{fieldStat.index}" />
                   </c:when>
 
                   <c:when test="#{currentField.field.fieldType == 'DATETIME'}">
                     <p:outputLabel for="metafield-#{fieldStat.index}"
                                    value="#{currentField.field.label}" />
-                    <p:inputMask id="metafield-#{fieldStat.index}"
+                    <p:inputText id="metafield-#{fieldStat.index}"
                                  value="#{currentField.value.formattedValue}"
-                                 mask="99.99.9999 99:99"
+                                 placeholder="TT.MM.JJJJ HH:MM"
                                  label="#{currentField.field.label}">
-                      <f:convertDateTime type="localDateTime" pattern="dd.MM.yyyy HH:mm" />
-                    </p:inputMask>
+                      <f:attribute name="withTime" value="#{true}" />
+                      <f:converter converterId="productionMetaDate" />
+                    </p:inputText>
                     <h:message for="metafield-#{fieldStat.index}" />
                   </c:when>
                 </c:choose>
