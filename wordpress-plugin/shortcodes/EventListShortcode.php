@@ -52,6 +52,9 @@ class EventListShortcode {
     }
 
     $eventList = Event::listFiltered($filter);
+    if ($eventList === null) {
+      return '<p role="status" class="espai-api-error">Die Vorstellungen können derzeit nicht geladen werden. Bitte versuchen Sie es später erneut.</p>';
+    }
 
     ob_start();
     self::render($eventList, !isset($args['venueid']), !isset($args['productionid']));

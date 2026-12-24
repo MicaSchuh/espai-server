@@ -62,13 +62,22 @@ class Event {
   public static function listFiltered($filter) {
     $espai = Espai::getInstance();
     
-    var_dump($filter);
-    die();
-
     $httpClient = HttpClient::getInstance($espai->baseUrl, $espai->apiKey);
-    $events = $httpClient->GET(
+    $events = $httpClient->getJson(
             '/webservice/season/' . $filter['seasonId'] . '/events',
             $filter);
+
+    if (!is_array($events)) {
+      return null;
+    }
+    foreach ($events as $event) {
+      if (!is_object($event) || !is_numeric($event->id ?? null)
+          || !is_string($event->date ?? null) || !is_string($event->time ?? null)
+          || !is_string($event->title ?? null) || !is_numeric($event->production->id ?? null)
+          || !is_object($event->venue ?? null)) {
+        return null;
+      }
+    }
 
     return self::convertList($events);
   }
