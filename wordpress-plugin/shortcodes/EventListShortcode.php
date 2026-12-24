@@ -2,7 +2,11 @@
 
 namespace app\espai\wordpress;
 
+require_once __DIR__ . '/ScreeningFilters.php';
+
 class EventListShortcode {
+
+  private const DISCUSSION_REQUEST_ID = 9001;
 
   public static function init() {
     add_shortcode('espai_events', array(get_called_class(), 'do_shortcode'));
@@ -54,14 +58,58 @@ class EventListShortcode {
     return ob_get_clean();
   }
 
+  private static function renderChildEvents($event, $canBook) {
+    $labels = [];
+    foreach ($event->childEvents ?? [] as $child) {
+      // Check availability per request, not for the entire list.
+      $isRequest = (int) ($child->production->id ?? 0) === self::DISCUSSION_REQUEST_ID;
+      if ($isRequest && empty($child->mandatory)) {
+        $places = array_sum((array) ($child->availableTickets ?? []));
+        if (!$canBook || empty($child->reservable) || $places <= 0) {
+          continue;
+        }
+      }
+
+      $title = trim((string) ($child->title ?? ''));
+      if (!empty($child->mandatory) && $title === 'Filmgespräch anfragen') {
+        $title = 'Filmgespräch';
+      }
+      if ($title !== '') {
+        $labels[] = $title . (!empty($child->mandatory) ? ' (fester Bestandteil)' : '');
+      }
+    }
+
+    if ($labels) { ?>
+      <ul>
+        <?php foreach ($labels as $label) { ?>
+          <li><?= esc_html($label) ?></li>
+        <?php } ?>
+      </ul>
+    <?php }
+  }
+
   public static function render($eventList, $showVenue = true, $showProduction = true, $highlight = null) {
+
+    if ($showVenue && !$showProduction) {
+      echo '<div id="espai-termine"></div>';
+      $filtered = ScreeningFilters::forFilm($eventList);
+      if (!$filtered && $eventList) {
+        echo '<p class="empty">Für diese Auswahl gibt es keine passenden Vorstellungen.</p>';
+        return;
+      }
+      $eventList = $filtered;
+    } elseif (isset($_GET['city']) || isset($_GET['venue'])) {
+      $eventList = array_filter($eventList, static function ($event) {
+        return (!isset($_GET['city']) || $_GET['city'] === $event->venue->city)
+            && (!isset($_GET['venue']) || $_GET['venue'] === $event->venue->slug);
+      });
+    }
 
     if (empty($eventList)) { ?>
       <p class="empty">Im Moment finden keine Veranstaltungen statt.</p>
     <?php } else { ?>
           <?php $old_date = 'START'; ?>
           <?php foreach ($eventList as $event) { ?>
-            <?php if ((isset($_GET['city']) && $_GET['city'] !== $event->venue->city) || (isset($_GET['venue']) && $_GET['venue'] !== $event->venue->slug)) { continue; } ?>
             <?php if ($old_date != $event->date) { ?>
               <?php if ($old_date != 'START') { ?>
                   </tbody>
@@ -88,6 +136,10 @@ class EventListShortcode {
                 </thead>
                 <tbody>
             <?php } ?>
+            <?php
+              $versionName = ProductionVersion::displayName(ProductionVersion::forEvent($event));
+              $canBook = $event->reservable && ($event->availableTickets->Sitzplatz ?? 0) > 0;
+            ?>
             <tr<?= (isset($highlight) && $event->id == $highlight) ? ' class="espai_highlighted"' : '' ?>>
               <td class="espai-event-table-time">
                 <?= EspaiPlugin::formatTime($event->time) ?> Uhr
@@ -98,46 +150,30 @@ class EventListShortcode {
                     <?php if ($event->eventSerial !== null) { ?>
                       <span class="espai-event-serial"><?= $event->eventSerial->name ?></span>
                     <?php } ?>
-                    <?= $event->title ?> <?= isset($event->version->versionName) && !empty($event->version->versionName)  ? '(' . $event->version->versionName . ')' : '' ?>
+                    <?= $event->title ?> <?= $versionName !== '' ? '(' . esc_html($versionName) . ')' : '' ?>
                   </a>
-                  <?php if (!empty($event->childEvents)) { ?>
-                    <ul>
-                      <?php foreach ($event->childEvents as $c) { ?>
-                        <li><?= $c->title ?></li>
-                      <?php } ?>
-                    </ul>
-                  <?php } ?>
+                  <?php self::renderChildEvents($event, $canBook); ?>
                 </td>
               <?php } ?>
               <?php if ($showVenue) { ?>
                 <td class="espai-event-venue"<?= $showProduction ? ' data-title="Ort:"' : '' ?>>
                   <a href="<?= get_home_url() . '/orte/' . $event->venue->slug ?>"><?= $event->venue->name ?>, <?= $event->venue->city ?></a>
                   <?php if (!$showProduction) { ?>
+                    <?php if ($versionName !== '') { ?>
+                      <div class="espai-event-version"><?= esc_html($versionName) ?></div>
+                    <?php } ?>
                     <?php if ($event->eventSerial !== null) { ?>
                       <span class="espai-event-serial"><?= $event->eventSerial->name ?></span>
                     <?php } ?>
-                    <?php if (!empty($event->childEvents) && $event->childEvents[0]->production->id != 9001) { ?>
-                      <ul>
-                        <?php foreach ($event->childEvents as $c) { ?>
-                          <li><?= $c->title ?></li>
-                        <?php } ?>
-                      </ul>
-                    <?php } ?>
+                    <?php self::renderChildEvents($event, $canBook); ?>
                   <?php } ?>
                 </td>
               <?php } ?>
 
-              <?php
-                $seats_available = 0;
-                if (isset($event->availableTickets->Sitzplatz)) {
-                  $seats_available += $event->availableTickets->Sitzplatz;
-                }
-              ?>
-
                 <td class="espai-event-table-seats" data-title="freie Sitzplätze:"><?= ($event->reservable && isset($event->availableTickets->Sitzplatz)) ? $event->availableTickets->Sitzplatz : '' ?></td>
                 <td class="espai-event-table-seats" data-title="freie Rollstuhlplätze:"><?= ($event->reservable && isset($event->availableTickets->Rollstuhlplatz)) ? $event->availableTickets->Rollstuhlplatz : '' ?></td>
                 <td class="espai-event-table-reservation">
-                  <?php if ($event->reservable && $seats_available > 0) { ?>
+                  <?php if ($canBook) { ?>
                   <a href="<?= trailingslashit(get_home_url()) ?>buchen/veranstaltung/<?= EspaiPlugin::slugify($event->title) ?>-<?= $event->id ?>" rel="nofollow" class="button">
                       buchen
                     </a>

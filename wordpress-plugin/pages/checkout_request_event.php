@@ -1,5 +1,11 @@
 <?php
 
+if (!empty($_SESSION['reservation']->submissionPending)) {
+  nocache_headers();
+  wp_safe_redirect(trailingslashit(get_home_url()) . 'buchen/zusammenfassung', 303);
+  exit;
+}
+
 // get data
 $season = app\espai\wordpress\Season::get();
 $seasonStartDate = new DateTime($season->start);
@@ -15,12 +21,9 @@ $productionId = get_query_var('espai_production_id');
 $production = app\espai\wordpress\Production::getById($productionId);
 $espai_title = "Terminwunsch: " . $production->title;
 
-// create reservation object if necessary
-if (!isset($_SESSION['reservation'])) {
-  $_SESSION['reservation'] = new \app\espai\wordpress\Reservation();
-  $_SESSION['reservation']->event = new \app\espai\wordpress\Event();
-}
-$reservation = $_SESSION['reservation'];
+// Keep the event request separate from any current booking until it is created.
+$reservation = clone ($_SESSION['reservation'] ?? new \app\espai\wordpress\Reservation());
+$reservation->event = new \app\espai\wordpress\Event();
 $reservation->event->production = $production;
 $reservation->event->venue = $venue;
 $reservation->event->status = 'REQUESTED';
@@ -91,6 +94,9 @@ if (isset($_POST['date'])) {
   // validation passed, move on to next step
   if (empty($errors)) {
     $reservation->event = app\espai\wordpress\Event::create($reservation->event);
+    $reservation->extras = [];
+    $reservation->addressFormFields = [];
+    $reservation->requireAddressReview();
     $_SESSION['reservation'] = $reservation;
     
     header('Location: ' . trailingslashit(get_home_url()) . 'buchen/adresse');
@@ -133,12 +139,13 @@ if (isset($_POST['date'])) {
     </div>
 
     <?php if (count($production->versions) === 1) {?>
+      <?php $versionLabel = \app\espai\wordpress\ProductionVersion::displayName($production->versions[0]); ?>
       <div class="field">
         <label for="presentation">Vorstellung</label>
         <input type="text"
                name="presentation"
                id="presentation"
-               value="<?= $production->title ?><?= !empty($production->versions[0]->versionName) ? ' (' . esc_attr($production->versions[0]->versionName) . ')' : '' ?>"
+               value="<?= esc_attr($production->title . ($versionLabel !== '' ? ' (' . $versionLabel . ')' : '')) ?>"
                readonly />
         <input type="hidden" name="versionId" value="<?= $production->versions[0]->id ?>" />
       </div>
@@ -191,7 +198,7 @@ if (isset($_POST['date'])) {
         <?php foreach ($production->versions as $v) { ?>
           <div class="input-radio">
             <input type="radio" id="versionId-<?= $v->id ?>" name="versionId" value="<?= $v->id ?>" <?= $reservation->event->version != null && $reservation->event->version->id === $v->id ? 'checked' : '' ?> />
-            <label for="versionId-<?= $v->id ?>"><?= esc_html($v->versionName === '' ? 'deutsche Fassung' : $v->versionName) ?></label>
+            <label for="versionId-<?= $v->id ?>"><?= esc_html(\app\espai\wordpress\ProductionVersion::displayName($v) ?: 'Fassung ohne Sprachangabe') ?></label>
           </div>
         <?php } ?>
       </div>

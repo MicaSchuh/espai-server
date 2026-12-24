@@ -1,51 +1,59 @@
 function autocomplete(input, suggestService) {
-  /*the autocomplete function takes two arguments,
-   the text field element and an array of possible autocompleted values:*/
   var currentFocus;
-  /*execute a function when someone writes in the text field:*/
-  input.addEventListener("input", async function (e) {
-
-    /*close any already open lists of autocompleted values*/
+  let latestLookup = 0;
+  input.addEventListener("input", async function () {
+    const lookup = ++latestLookup;
     closeAllLists();
-    if (!this.value) {
-      return false;
-    }
-    currentFocus = -1;
-    /*create a DIV element that will contain the items (values):*/
-    var listWrapper = document.createElement("div");
-    listWrapper.setAttribute("id", this.id + "autocomplete-list");
-    listWrapper.setAttribute("class", "autocomplete-items");
-    /*append the DIV element as a child of the autocomplete container:*/
-    this.parentNode.appendChild(listWrapper);
-    
-    keyword = this.value.replace(/&=%\?:\*/g, "");
-
+    const keyword = this.value.trim();
     if (keyword.length < 3) {
       return;
     }
-    response = await fetch(suggestService + "?q=" + keyword, {"mode": "cors", "cache": "no-cache"});
-    if (!response.ok) {
-      closeAllLists();
-      return false;
+
+    let docs;
+    try {
+      const url = new URL(suggestService, window.location.href);
+      url.searchParams.set("q", keyword);
+      const response = await fetch(url, {mode: "cors", cache: "no-cache"});
+      const data = response.ok ? await response.json() : null;
+      docs = data?.response?.docs;
+    } catch {
+      // The school address can still be entered manually.
+      return;
     }
-    searchResult = await response.json();
-    docs = searchResult.response.docs;
+    if (lookup !== latestLookup || document.activeElement !== input || !Array.isArray(docs)) {
+      return;
+    }
+    docs = docs.filter(doc => doc && typeof doc.name === "string" && doc.name.trim());
+    if (docs.length === 0) return;
+
+    currentFocus = -1;
+    const listWrapper = document.createElement("div");
+    listWrapper.setAttribute("id", this.id + "autocomplete-list");
+    listWrapper.setAttribute("class", "autocomplete-items");
+    this.parentNode.appendChild(listWrapper);
 
     for (const doc of docs) {
-      var listItem = document.createElement("div");
-      listItem.innerHTML = "<strong>" + doc.name + "</strong><br />" + doc.address + "<br \>" + doc.postcode + " " + doc.city;
+      const listItem = document.createElement("div");
+      const name = document.createElement("strong");
+      name.textContent = doc.name;
+      listItem.append(name, document.createElement("br"), doc.address || "",
+          document.createElement("br"), [doc.postcode, doc.city].filter(Boolean).join(" "));
       listItem.dataset.name = doc.name;
-      listItem.dataset.address = doc.address;
-      listItem.dataset.postcode = doc.postcode;
-      listItem.dataset.city = doc.city;
-      listItem.dataset.schoolType = doc.school_type;
+      listItem.dataset.address = doc.address || "";
+      listItem.dataset.postcode = doc.postcode || "";
+      listItem.dataset.city = doc.city || "";
+      listItem.dataset.schoolType = doc.school_type || "";
 
-      listItem.addEventListener("click", function (e) {
+      listItem.addEventListener("click", function () {
         input.value = this.dataset.name;
         document.getElementById("address").value = this.dataset.address;
         document.getElementById("postcode").value = this.dataset.postcode;
         document.getElementById("city").value = this.dataset.city;
-        document.getElementById("schooltype").value = this.dataset.schoolType;
+        const schoolType = document.getElementById("Schultyp") || document.getElementById("schooltype");
+        if (schoolType && this.dataset.schoolType
+            && (!schoolType.options || [...schoolType.options].some(option => option.value === this.dataset.schoolType))) {
+          schoolType.value = this.dataset.schoolType;
+        }
         
         closeAllLists();
       });
@@ -70,21 +78,21 @@ function autocomplete(input, suggestService) {
       currentFocus--;
       /*and and make the current item more visible:*/
       addActive(x);
-    } else if (e.keyCode == 13) {
+    } else if (e.keyCode == 13 && x && x.length) {
       /*If the ENTER key is pressed, prevent the form from being submitted,*/
       e.preventDefault();
       if (currentFocus > -1) {
         /*and simulate a click on the "active" item:*/
-        if (x)
-          x[currentFocus].click();
+        x[currentFocus]?.click();
       }
     } else if (e.keyCode == 9 || e.keyCode == 27) {
+      latestLookup++;
       closeAllLists();
     }
   });
   function addActive(x) {
     /*a function to classify an item as "active":*/
-    if (!x)
+    if (!x || !x.length)
       return false;
     /*start by removing the "active" class on all items:*/
     removeActive(x);

@@ -2,10 +2,21 @@
 
 $productionId = get_query_var('espai_production_id');
 $highlight_id = isset($_GET['highlight']) ? $_GET['highlight'] : -1;
-$production = app\espai\wordpress\Production::getById($productionId);
+$production = app\espai\wordpress\Production::getById($productionId, true);
+if ($production === null) {
+  \app\espai\wordpress\EspaiPlugin::preventPageCache();
+  get_header();
+  echo '<div class="espai-content"><p role="status" class="espai-api-error">'
+      . 'Der Film kann derzeit nicht geladen werden. Bitte lade die Seite in Kürze erneut.</p></div>';
+  get_footer();
+  return;
+}
 $espai_title = $production->title;
 
 $events = \app\espai\wordpress\Event::listForProduction($productionId);
+if ($events === null) {
+  \app\espai\wordpress\EspaiPlugin::preventPageCache();
+}
 
 $espai = app\espai\wordpress\Espai::getInstance();
 
@@ -16,7 +27,7 @@ $allowedMetaFields = ['productionCountry', 'productionYear', 'director', 'starri
 
 <?php get_header(); ?>
 
-<div class="espai-content">
+<div class="espai-content espai-production-details">
   <h2><?= $production->title ?></h2>
 
 
@@ -103,6 +114,11 @@ $allowedMetaFields = ['productionCountry', 'productionYear', 'director', 'starri
 
 <h2>Hier im Kino</h2>
 
-<?php \app\espai\wordpress\EventListShortcode::render($events, true, false, $highlight_id); ?>
+<?php if ($events === null) { ?>
+  <p role="status" class="espai-api-error">Die Vorstellungen können derzeit nicht geladen werden.
+    Bitte lade die Seite in Kürze erneut.</p>
+<?php } else {
+  \app\espai\wordpress\EventListShortcode::render($events, true, false, $highlight_id);
+} ?>
 </div>
 <?php get_footer();

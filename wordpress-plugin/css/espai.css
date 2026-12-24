@@ -9,6 +9,26 @@
   margin: 3rem auto;
 }
 
+.espai-form .espai-checkout-summary-title {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+  .espai-form .espai-checkout-summary-title {
+    font-size: clamp(1.75rem, 10vw, 6rem);
+  }
+}
+
+@media (max-width: 481.98px) {
+  .site-header .site-title {
+    overflow-wrap: anywhere;
+  }
+
+  .site-header.has-title-and-tagline:not(.has-logo):not(.has-menu) .site-branding {
+    max-width: 100%;
+  }
+}
+
 .espai-form input[type=text],
 .espai-form input[type=number],
 .espai-form input[type=date],
@@ -92,6 +112,13 @@
   margin: 0;
 }
 
+.espai-event-table th {
+  /* Give long headings such as Rollstuhlplätze their intrinsic word width. */
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+}
+
 .espai-event-table-time {
   width: 15%;
 }
@@ -107,6 +134,29 @@
 
 .espai-event-table-reservation {
   width: 20%;
+}
+
+.espai-form .espai-ticket-table input[type=number] {
+  box-sizing: border-box;
+  width: 6rem;
+  max-width: 100%;
+}
+
+.espai-production-details,
+.espai-checkout-event {
+  overflow-wrap: anywhere;
+}
+
+.espai-production-details .grid,
+.espai-checkout-event .grid,
+.espai-checkout-address .espai-fluid,
+.espai-checkout-address .grid {
+  margin-inline: 0;
+}
+
+.espai-production-details .grid > div,
+.espai-checkout-event .grid > div {
+  min-width: 0;
 }
 
 @media (max-width: 700px) {
@@ -143,6 +193,11 @@
     content: attr(data-title);
     padding-right: 0.5rem;
     display: inline-block;
+  }
+
+  .espai-ticket-table td[data-title]::before {
+    font-weight: bold;
+    content: attr(data-title) ":";
   }
 }
 
@@ -459,8 +514,39 @@ a.button:focus {
   line-height: 1.5rem;
 }
 
-.espai-production-search {
-  
+.espai-production-search .grid > div,
+.espai-production-search-filters fieldset {
+  min-width: 0;
+}
+
+.espai-production-search-filters,
+.espai-production-search-result,
+.espai-screening-filters {
+  overflow-wrap: anywhere;
+}
+
+.espai-production-search-filters input[type=text] {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+
+.espai-production-search-filters .espai-filter-stat input[type=number] {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+/* Only a failed film lookup should bypass the builder's entrance effect. */
+.elementor .e-con:is(.elementor-invisible, .animated):has(.espai-production-search > .espai-api-error) {
+  visibility: visible;
+  animation: none;
+  opacity: 1;
+}
+
+.espai-api-error {
+  border-inline-start: 0.25rem solid currentColor;
+  padding-inline-start: 1rem;
+  overflow-wrap: anywhere;
 }
 
 .espai-production-search-result {
@@ -498,23 +584,24 @@ button.espai-production-filter-button {
 }
 
 @media(max-width: 770px) {
-  button.espai-production-filter-button {
+  .espai-production-search-interactive button.espai-production-filter-button {
     display: inline-block;
   }
 
-  .espai-production-search-filters {
+  .espai-production-search-interactive .espai-production-search-filters {
     display: none;
     position: fixed;
     top: 0;
     left: 0;
     right: 0;
     bottom: 0;
-    overflow-x: auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 2rem 1rem;
     z-index: 9999;
   }
   
-  .espai-production-search-filters-open {
+  .espai-production-search-interactive .espai-production-search-filters-open {
      display: block;
   }
 }
@@ -528,12 +615,31 @@ button.espai-production-filter-button {
   margin: 0 0 0.75rem 0;
 }
 
+.espai-search-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.espai-initial-production-filter button[aria-disabled="true"],
+.espai-production-search-filters button[aria-disabled="true"] {
+  cursor: progress;
+  max-width: 100%;
+  white-space: normal;
+}
+
 .espai-initial-production-filter label {
   margin-top: 1rem;
 }
 
 .espai-initial-production-filter select {
   background: white;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .espai-initial-production-filter option {
