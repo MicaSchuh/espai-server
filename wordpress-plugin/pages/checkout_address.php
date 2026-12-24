@@ -1,66 +1,95 @@
 <?php
 
-if (!isset($_SESSION['reservation'])) {
-  wp_redirect( home_url() );
+use app\espai\wordpress\EspaiPlugin;
+use app\espai\wordpress\ReservationForm;
+
+EspaiPlugin::preventPageCache();
+if (!empty($_SESSION['reservation']->submissionPending)) {
+  wp_safe_redirect(home_url('/buchen/zusammenfassung'), 303);
   exit;
 }
 
-$reservation = $_SESSION['reservation'];
+$reservation = $_SESSION['reservation'] ?? null;
+if (!isset($reservation->event->id) || !empty($reservation->selectionNeedsReview)) {
+  wp_safe_redirect(home_url());
+  exit;
+}
 $espai_title = 'Adresse eingeben';
 
-$reservationForm = \app\espai\wordpress\ReservationForm::getReservationForm($reservation);
+$errors = [];
+$posted = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
+$nonce = $_POST['espaiAddressNonce'] ?? null;
+$save = $posted && is_string($nonce) && wp_verify_nonce(wp_unslash($nonce), $reservation->addressFormAction());
+$continue = $save && ($_POST['action'] ?? '') !== 'retryAddressForm';
+if (!$posted || $save) {
+  $reservation->requireAddressReview();
+} else {
+  $errors['form'] = 'Das Adressformular ist nicht mehr aktuell. Bitte prüfen Sie die angezeigten Daten.';
+}
+
+$form = ReservationForm::getReservationForm($reservation);
+$fields = $form->fields ?? $reservation->addressFormFields;
+if ($form !== null && (!$posted || $save)) {
+  $reservation->addressFormFields = $fields;
+}
 
 $requiredFields = ['company', 'givenName', 'surname', 'address', 'postcode', 'city', 'email'];
-$requiredExtras = [];
-
-if ($reservationForm !== null && is_array($reservationForm->fields)) {
-  foreach ($reservationForm->fields as $field ) {
-    if ($field->required) {
-      $requiredExtras[] = $field->name;
+if ($save) {
+  foreach (array_merge($requiredFields, ['phone', 'message']) as $field) {
+    $input = $_POST[$field] ?? '';
+    $reservation->$field = is_string($input) ? wp_unslash($input) : '';
+  }
+  if ($continue) {
+    foreach ($requiredFields as $field) {
+      if (trim($reservation->$field) === '') {
+        $errors[$field] = 'Dies ist ein Pflichtfeld.';
+      }
     }
   }
 }
-$errors = [];
 
-if (isset($_POST['company'])) {
-
-  $reservation->company = stripslashes($_POST['company']);
-  $reservation->givenName = stripslashes($_POST['givenName']);
-  $reservation->surname = stripslashes($_POST['surname']);
-  $reservation->address = stripslashes($_POST['address']);
-  $reservation->postcode = stripslashes($_POST['postcode']);
-  $reservation->city = stripslashes($_POST['city']);
-  $reservation->phone = stripslashes($_POST['phone']);
-  $reservation->email = stripslashes($_POST['email']);
-  $reservation->message = stripslashes($_POST['message']);
-  $reservation->extras = $_POST['extras'];
-
-  $_SESSION['reservation'] = $reservation;
-
-  foreach ($requiredFields as $f) {
-    if (empty($_POST[$f]) || trim($_POST[$f]) == '') {
-      $errors[$f] = "Dies ist ein Pflichtfeld.";
+$postedExtras = $save && is_array($_POST['extras'] ?? null) ? wp_unslash($_POST['extras']) : [];
+$draftExtras = is_array($reservation->extras) ? $reservation->extras : [];
+$answers = [];
+foreach ($fields as $field) {
+  $name = $field->name;
+  $value = $postedExtras[$name] ?? $draftExtras[$name] ?? '';
+  if (!is_string($value) || ($field->type === 'DROPDOWN' && $value !== '' && !in_array($value, $field->presets, true))) {
+    if ($continue) {
+      $errors[$name] = 'Bitte überprüfen Sie diese Angabe.';
     }
+    continue;
   }
-
-  foreach ($requiredExtras as $f) {
-    if (empty($_POST['extras'][$f]) || trim($_POST['extras'][$f]) =='') {
-      $errors[$f] = "Dies ist ein Pflichtfeld.";
-    }
+  if ($value !== '' || array_key_exists($name, $postedExtras) || array_key_exists($name, $draftExtras)) {
+    $answers[$name] = $value;
   }
-
-  if (empty($errors)) {
-    header('Location: ' . trailingslashit(get_home_url()) . 'buchen/zusammenfassung');
-    exit;
+  if ($continue && $field->required && trim($value) === '') {
+    $errors[$name] = 'Dies ist ein Pflichtfeld.';
   }
 }
+if ((!$posted || $save) && ($form !== null || $fields)) {
+  $reservation->extras = $answers;
+}
 
+if ($continue && $form !== null && !$errors) {
+  $reservation->addressVerified = true;
+  wp_safe_redirect(home_url('/buchen/zusammenfassung'));
+  exit;
+}
 ?>
 
 <?php get_header(); ?>
-<div class="espai-content">
+<div class="espai-content espai-checkout-address">
 <form method="POST" class="espai-form">
   <h2>Adresse eingeben</h2>
+  <?php wp_nonce_field($reservation->addressFormAction(), 'espaiAddressNonce', false); ?>
+
+  <?php if (isset($errors['form'])) { ?>
+    <p class="validation-error" role="alert"><?= esc_html($errors['form']) ?></p>
+  <?php } ?>
+  <?php if ($form === null) { ?>
+    <p class="validation-error" role="alert">Die Zusatzangaben konnten nicht geladen werden. Ihre Eingaben bleiben erhalten. Bitte versuchen Sie es erneut.</p>
+  <?php } ?>
 
   <div class="espai-fluid">
     <div class="field">
@@ -123,38 +152,48 @@ if (isset($_POST['company'])) {
       <?php if (isset($errors['message'])) { ?><p class="validation-error"><?= $errors['message'] ?></p><?php } ?>
     </div>
 
-    <?php if ($reservationForm !== null && is_array($reservationForm->fields)) { ?>
+    <?php if ($fields) { ?>
       <h3>Statistische Angaben</h3>
 
-      <?php foreach($reservationForm->fields as $field) { ?>
+      <?php foreach ($fields as $field) { ?>
 
         <div class="field">
           <label for="<?= esc_attr($field->name) ?>"><?= esc_html($field->label) ?><?= $field->required ? '*' : '' ?></label>
 
-          <?php if ($field->type == 'DROPDOWN') { ?>
+          <?php $answer = $answers[$field->name] ?? ''; ?>
+          <?php if ($field->type === 'DROPDOWN') { ?>
             <select id="<?= esc_attr($field->name) ?>" name="extras[<?= esc_attr($field->name) ?>]">
               <option value="">-bitte auswählen-</option>
-              <?php foreach($field->presets as $t) { ?>
-                <option<?= isset($reservation->extras[$field->name]) && $reservation->extras[$field->name] == $t ? ' selected' : '' ?>><?= esc_html($t) ?></option>
+              <?php foreach ($field->presets as $preset) { ?>
+                <option value="<?= esc_attr($preset) ?>"<?= $answer === $preset ? ' selected' : '' ?>><?= esc_html($preset) ?></option>
               <?php } ?>
             </select>
-          <?php } elseif ($field->type == 'MULTILINE') { ?>
-            <textarea id="<?= esc_attr($field->name) ?>" name="extras[<?= esc_attr($field->name) ?>]"><?= isset($reservation->extras[$field->name]) ? esc_html($reservation->extras[$field->name]) : '' ?></textarea>
+          <?php } elseif ($field->type === 'MULTILINE') { ?>
+            <textarea id="<?= esc_attr($field->name) ?>" name="extras[<?= esc_attr($field->name) ?>]"><?= esc_textarea($answer) ?></textarea>
           <?php } else { ?>
-            <input type="text" id="<?= esc_attr($field->name) ?>" name="extras[<?= esc_attr($field->name) ?>]" value="<?= isset($reservation->extras[$field->name]) ? esc_attr($reservation->extras[$field->name]) : '' ?>">
+            <input type="text" id="<?= esc_attr($field->name) ?>" name="extras[<?= esc_attr($field->name) ?>]" value="<?= esc_attr($answer) ?>">
           <?php } ?>
-          <?php if (isset($errors[$field->name])) { ?><p class="validation-error"><?= $errors[$field->name] ?></p><?php } ?>
+          <?php if (isset($errors[$field->name])) { ?><p class="validation-error"><?= esc_html($errors[$field->name]) ?></p><?php } ?>
         </div>
       <?php } ?>
     <?php } ?>
   </div>
 
   <div class="mt-5">
-    <button type="submit">weiter ›</button>
+    <?php if ($form === null) { ?>
+      <button type="submit" name="action" value="retryAddressForm">Zusatzangaben erneut laden</button>
+    <?php } else { ?>
+      <button type="submit">weiter ›</button>
+    <?php } ?>
   </div>
 </form>
 </div>
 
-<script src="<?= trailingslashit(plugin_dir_url(ESPAI_PLUGIN)) ?>js/schulen_autocomplete.js"></script>
-<script>autocomplete(document.getElementById("company"), "<?= ESPAI_BASE_URL ?>webservice/suggest/address");</script>
+<?php
+$autocompleteAsset = 'js/schulen_autocomplete.js';
+$autocompleteUrl = add_query_arg('ver', hash_file('sha256', ESPAI_BASE_PATH . '/' . $autocompleteAsset),
+    trailingslashit(plugin_dir_url(ESPAI_PLUGIN)) . $autocompleteAsset);
+?>
+<script src="<?= esc_url($autocompleteUrl) ?>"></script>
+<script>autocomplete(document.getElementById("company"), <?= wp_json_encode(trailingslashit(ESPAI_BASE_URL) . 'webservice/suggest/address', JSON_HEX_TAG) ?>);</script>
 <?php get_footer(); ?>

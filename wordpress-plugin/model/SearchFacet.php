@@ -12,8 +12,10 @@ class SearchFacet {
   
   public static function convertList($list) {
     $result = [];
-    foreach ($list as $e) {
-      $result[] = self::of($e);
+    foreach (is_array($list) ? $list : [] as $e) {
+      if (is_string($e->name ?? null)) {
+        $result[] = self::of($e);
+      }
     }
 
     return $result;
@@ -21,12 +23,17 @@ class SearchFacet {
   
   public static function of($facet) {
     $result = new SearchFacet();
+    $result->available = [];
+    $result->selected = [];
 
     foreach ($facet as $key => $value) {
       if (property_exists($result, $key)) {
         switch ($key) {
           case "available":
             $result->available = SearchFacetValue::convertList($value);
+            break;
+          case "selected":
+            $result->selected = is_array($value) ? array_values(array_filter($value, 'is_string')) : [];
             break;
           default:
             $result->$key = $value;

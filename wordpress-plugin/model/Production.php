@@ -13,16 +13,20 @@ class Production {
   public $rating;
   public $recommendedAge;
 
-  public $metadata;
-  public $versions;
-  public $attachments;
+  public $metadata = [];
+  public $versions = [];
+  public $attachments = [];
   
-  public static function getById($productionId) {
+  public static function getById($productionId, $forCatalog = false) {
     $espai = Espai::getInstance();
 
     $httpClient = HttpClient::getInstance($espai->baseUrl, $espai->apiKey);
-    $production = $httpClient->GET(
-            '/webservice/season/' . $espai->seasonId . '/productions/' . $productionId);
+    $path = '/webservice/season/' . $espai->seasonId . '/productions/' . $productionId;
+    $production = $forCatalog ? $httpClient->getJson($path) : $httpClient->GET($path);
+
+    if ($forCatalog && (!is_numeric($production->id ?? null) || !is_string($production->title ?? null))) {
+      return null;
+    }
 
     return self::of($production);
   }
@@ -59,39 +63,41 @@ class Production {
     return $result;
   }
 
+  public static function validAttachment($attachment) {
+    return is_object($attachment) && is_string($attachment->category ?? null)
+        && trim($attachment->category) !== '' && is_string($attachment->location ?? '');
+  }
+
   public static function of($production) {
     $result = new Production();
 
-    foreach ($production as $key => $value) {
+    foreach ($production ?? [] as $key => $value) {
       if (property_exists($result, $key)) {
         switch ($key) {
           case 'metadata':
             $result->$key = [];
-            foreach ($value as $metadata) {
-              switch ($metadata->productionMetaField->fieldType) {
-                //case 'TAG':
-                //  $result->$key[$metadata->productionMetaField->label] = json_decode($metadata->value);
-                //  break;
-                default:
-                  if (property_exists($metadata, 'value')) {
-                    $result->$key[$metadata->productionMetaField->name] = [
-                        'label' => $metadata->productionMetaField->label,
-                        'value' => $metadata->value
-                    ];
-                  }
-                  break;
+            foreach (is_array($value) ? $value : [] as $metadata) {
+              $field = $metadata->productionMetaField ?? null;
+              if (is_string($field->name ?? null) && property_exists($metadata, 'value')) {
+                $result->$key[$field->name] = [
+                    'label' => $field->label ?? $field->name,
+                    'value' => $metadata->value,
+                ];
               }
             }
             break;
           case 'versions':
             $result->$key = [];
-            foreach ($value as $version) {
+            foreach (is_array($value) ? $value : [] as $version) {
               $result->$key[] = ProductionVersion::of($version);
             }
             break;
           case 'attachments':
             $result->$key = [];
-            foreach ($value as $attachment) {
+            foreach (is_array($value) ? $value : [] as $attachment) {
+              if (!self::validAttachment($attachment)) {
+                continue;
+              }
               $currentAttachment = Attachment::of($attachment);
               if (!isset($result->$key[$currentAttachment->category])) {
                 $result->$key[$currentAttachment->category] = [];

@@ -33,7 +33,7 @@ class Hall {
       if (property_exists($result, $key)) {
         switch ($key) {
           case "hallCapacities":
-            $result->hallCapacities = HallCapacity::convertList($value);
+            $result->hallCapacities = HallCapacity::convertList($value ?? []);
             break;
           default:
             $result->$key = $value;

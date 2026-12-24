@@ -45,8 +45,8 @@ class CiviCrmClient {
    *
    * @return array|\WP_Error
    */
-  public function subscribeNewsletter($subscriber) {
-    return $this->formProcessor(self::NEWSLETTER_PROCESSOR, $subscriber);
+  public function subscribeNewsletter($subscriber, $singleAttempt = false) {
+    return $this->formProcessor(self::NEWSLETTER_PROCESSOR, $subscriber, $singleAttempt);
   }
 
   /**
@@ -54,8 +54,8 @@ class CiviCrmClient {
    *
    * @return array|\WP_Error
    */
-  public function formProcessor($name, array $params) {
-    return $this->call('FormProcessor', $name, $params);
+  public function formProcessor($name, array $params, $singleAttempt = false) {
+    return $this->call('FormProcessor', $name, $params, $singleAttempt);
   }
 
   /**
@@ -63,9 +63,9 @@ class CiviCrmClient {
    *
    * @return array|\WP_Error  Die dekodierte Antwort von CiviCRM oder ein Fehler.
    */
-  public function call($entity, $action, array $params = []) {
+  public function call($entity, $action, array $params = [], $singleAttempt = false) {
 
-    $response = wp_remote_post($this->url, [
+    $request = [
       'timeout' => $this->timeout,
       'headers' => [
           'X-Requested-With' => 'XMLHttpRequest',
@@ -78,7 +78,11 @@ class CiviCrmClient {
         'api_key' => $this->apiKey,
         'json'    => json_encode($params),
       ],
-    ]);
+    ];
+    if ($singleAttempt) {
+      $request['redirection'] = 0;
+    }
+    $response = wp_remote_post($this->url, $request);
 
     if (is_wp_error($response)) {
       return $response;

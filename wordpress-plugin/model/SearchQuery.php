@@ -12,7 +12,7 @@ class SearchQuery {
   public $limit = 100;
   
   public static function of($query) {
-    $result = new SearchQuery();
+    $result = new static();
 
     foreach ($query as $key => $value) {
       if (property_exists($result, $key)) {

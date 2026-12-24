@@ -13,15 +13,17 @@ class SearchStat {
   
   public static function convertList($list) {
     $result = [];
-    foreach ($list as $e) {
-      $result[] = self::of($e);
+    foreach (is_array($list) ? $list : [] as $e) {
+      if (is_string($e->name ?? null)) {
+        $result[] = self::of($e);
+      }
     }
 
     return $result;
   }
   
   public static function of($stat) {
-    $stat = new SearchStat();
+    $result = new SearchStat();
 
     foreach ($stat as $key => $value) {
       if (property_exists($result, $key)) {

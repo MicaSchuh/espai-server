@@ -80,7 +80,7 @@ $espaiInstance->apiKey = ESPAI_API_KEY;
 class EspaiPlugin {
 
   public static function init() {
-    add_action('init', array(get_called_class(), 'start_session'));
+    add_action('template_redirect', array(get_called_class(), 'start_session'), 0);
     add_action('init', array(get_called_class(), 'add_rewrite_rules'));
     add_filter('query_vars', array(get_called_class(), 'register_query_vars'));
     add_action('template_include', array(get_called_class(), 'register_template'));
@@ -106,9 +106,40 @@ class EspaiPlugin {
   }
 
   public static function start_session() {
-    if (session_status() === PHP_SESSION_NONE) {
+    // These shortcodes can report a failed lookup after the theme has sent
+    // output. Keep the previous no-cache headers without opening a session.
+    $page = get_query_var('espai_page');
+    if (!$page && is_singular()) {
+      $content = get_post_field('post_content', get_queried_object_id(), 'raw');
+      if (has_shortcode($content, 'espaiproductionsearch') ||
+          has_shortcode($content, 'espaiinitialproductionfilter')) {
+        nocache_headers();
+      }
+    }
+
+    // Only the resolved checkout routes need the session lock. Keep it through
+    // submission so parallel requests cannot consume the same form twice.
+    if (!in_array($page, [
+      'checkout_event', 'checkout_request_event', 'checkout_address',
+      'checkout_summary', 'checkout_success',
+    ], true)) {
+      return;
+    }
+
+    if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
       session_start();
     }
+    self::preventPageCache();
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+      wp_die('Die Buchungssitzung konnte nicht gestartet werden. Bitte versuchen Sie es erneut.', '', ['response' => 503]);
+    }
+  }
+
+  public static function preventPageCache() {
+    if (!defined('DONOTCACHEPAGE')) {
+      define('DONOTCACHEPAGE', true);
+    }
+    nocache_headers();
   }
 
   public static function add_rewrite_rules() {
@@ -135,11 +166,19 @@ class EspaiPlugin {
     return $query_vars;
   }
 
+  public static function enqueueSearchFeedback() {
+    $file = 'js/search-feedback.js';
+    wp_enqueue_script('espai-search-feedback', plugins_url($file, ESPAI_PLUGIN),
+        [], hash_file('sha256', ESPAI_BASE_PATH . '/' . $file), true);
+  }
+
   public static function register_scripts_and_styles() {
     wp_register_style( 'primeflex', trailingslashit(plugin_dir_url(ESPAI_PLUGIN)) . 'css/primeflex.css');
     wp_enqueue_style( 'primeflex' );
 
-    wp_register_style( 'espai', trailingslashit(plugin_dir_url(ESPAI_PLUGIN)) . 'css/espai.css');
+    $espaiCss = 'css/espai.css';
+    $espaiCssVersion = hash_file('sha256', ESPAI_BASE_PATH . '/' . $espaiCss);
+    wp_register_style( 'espai', trailingslashit(plugin_dir_url(ESPAI_PLUGIN)) . $espaiCss, [], $espaiCssVersion );
     wp_enqueue_style( 'espai' );
   }
 

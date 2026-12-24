@@ -21,7 +21,7 @@ class Attachment {
       if (property_exists($result, $key)) {
         switch ($key) {
           case "location":
-            if (substr($value, 0, 1) == '/' ) {
+            if (is_string($value) && str_starts_with($value, '/')) {
               $result->$key = HttpClient::combineUrl($espai->baseUrl, $value);
             } else {
               $result->$key = $value;

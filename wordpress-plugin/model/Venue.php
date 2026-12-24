@@ -32,13 +32,17 @@ class Venue {
     return $espai->baseUrl . "webservice/attachments/first/fit/venue/" . $venueId . "/Profilbild/400/300";
   }
 
-  public static function list() {
+  public static function list($forCatalog = false) {
     $espai = Espai::getInstance();
 
     $httpClient = HttpClient::getInstance($espai->baseUrl, $espai->apiKey);
-    $venues = $httpClient->GET('/webservice/season/' . $espai->seasonId . '/venues');
+    $path = '/webservice/season/' . $espai->seasonId . '/venues';
+    if ($forCatalog) {
+      $venues = $httpClient->getJson($path);
+      return is_array($venues) ? self::convertList(array_filter($venues, 'is_object')) : null;
+    }
 
-    return self::convertList($venues);
+    return self::convertList($httpClient->GET($path));
   }
 
   public static function convertList($venueList) {
