@@ -52,10 +52,6 @@ class EventListShortcode {
     }
 
     $eventList = Event::listFiltered($filter);
-    if ($eventList === null) {
-      return '<p role="status" class="espai-api-error">Die Vorstellungen können derzeit nicht geladen werden. Bitte versuchen Sie es später erneut.</p>';
-    }
-
     ob_start();
     self::render($eventList, !isset($args['venueid']), !isset($args['productionid']));
     return ob_get_clean();
@@ -92,6 +88,11 @@ class EventListShortcode {
   }
 
   public static function render($eventList, $showVenue = true, $showProduction = true, $highlight = null) {
+
+    if ($eventList === null) {
+      echo '<p role="status" class="espai-api-error">Die Vorstellungen können derzeit nicht geladen werden. Bitte versuchen Sie es später erneut.</p>';
+      return;
+    }
 
     if ($showVenue && !$showProduction) {
       echo '<div id="espai-termine"></div>';
@@ -141,7 +142,7 @@ class EventListShortcode {
             <?php } ?>
             <?php
               $versionName = ProductionVersion::displayName(ProductionVersion::forEvent($event));
-              $canBook = $event->reservable && ($event->availableTickets->Sitzplatz ?? 0) > 0;
+              $canBook = CheckoutEvent::canBookFromList($event);
             ?>
             <tr<?= (isset($highlight) && $event->id == $highlight) ? ' class="espai_highlighted"' : '' ?>>
               <td class="espai-event-table-time">
@@ -151,22 +152,30 @@ class EventListShortcode {
                 <td class="espai-event-production"<?= $showVenue ? ' data-title="Thema:"' : '' ?>>
                   <a href="<?= trailingslashit(get_home_url()) ?>filme/<?= \app\espai\wordpress\EspaiPlugin::slugify($event->title) . '-' . $event->production->id ?>?highlight=<?= $event->id ?>">
                     <?php if ($event->eventSerial !== null) { ?>
-                      <span class="espai-event-serial"><?= $event->eventSerial->name ?></span>
+                      <span class="espai-event-serial"><?= esc_html($event->eventSerial->name ?? '') ?></span>
                     <?php } ?>
-                    <?= $event->title ?> <?= $versionName !== '' ? '(' . esc_html($versionName) . ')' : '' ?>
+                    <?= esc_html($event->title) ?> <?= $versionName !== '' ? '(' . esc_html($versionName) . ')' : '' ?>
                   </a>
                   <?php self::renderChildEvents($event, $canBook); ?>
                 </td>
               <?php } ?>
               <?php if ($showVenue) { ?>
                 <td class="espai-event-venue"<?= $showProduction ? ' data-title="Ort:"' : '' ?>>
-                  <a href="<?= get_home_url() . '/orte/' . $event->venue->slug ?>"><?= $event->venue->name ?>, <?= $event->venue->city ?></a>
+                  <?php
+                    $venue = $event->venue;
+                    $label = implode(', ', array_filter([trim($venue->name ?? ''), trim($venue->city ?? '')], 'strlen'));
+                    // Match the actual WordPress route. A missing slug is not a link to the cinema.
+                    if ($label !== '' && preg_match('/^[a-z0-9-]+$/D', $venue->slug ?? '')) { ?>
+                      <a href="<?= esc_url(get_home_url() . '/orte/' . $venue->slug) ?>"><?= esc_html($label) ?></a>
+                  <?php } else { ?>
+                      <?= esc_html($label !== '' ? $label : 'Spielstätte nicht angegeben') ?>
+                  <?php } ?>
                   <?php if (!$showProduction) { ?>
                     <?php if ($versionName !== '') { ?>
                       <div class="espai-event-version"><?= esc_html($versionName) ?></div>
                     <?php } ?>
                     <?php if ($event->eventSerial !== null) { ?>
-                      <span class="espai-event-serial"><?= $event->eventSerial->name ?></span>
+                      <span class="espai-event-serial"><?= esc_html($event->eventSerial->name ?? '') ?></span>
                     <?php } ?>
                     <?php self::renderChildEvents($event, $canBook); ?>
                   <?php } ?>

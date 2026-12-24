@@ -67,19 +67,95 @@ class Event {
             '/webservice/season/' . $filter['seasonId'] . '/events',
             $filter);
 
-    if (!is_array($events)) {
+    return self::checkedList($events);
+  }
+
+  private static function objectList($items) {
+    if (!is_array($items)) {
+      return false;
+    }
+    foreach ($items as $item) {
+      if (!is_object($item)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  // Check the whole response before converting or rendering any row. Nested
+  // offers can be abbreviated, so only check fields used by the list there.
+  private static function validRelations($row) {
+    foreach (['hall', 'eventSerial', 'venue', 'production'] as $name) {
+      if (isset($row->$name) && !is_object($row->$name)) {
+        return false;
+      }
+    }
+    if (!self::objectList($row->childEvents ?? []) || !self::objectList($row->prices ?? [])
+        || !self::objectList($row->hall->hallCapacities ?? [])
+        || !self::objectList($row->production->versions ?? [])
+        || !self::objectList($row->production->attachments ?? [])
+        || !CheckoutEvent::validVersion($row->version ?? null)
+        || !is_string($row->eventSerial->name ?? '') || !is_string($row->title ?? '')
+        || !is_bool($row->reservable ?? false) || !is_bool($row->mandatory ?? false)) {
+      return false;
+    }
+    foreach (['name', 'city', 'slug'] as $key) {
+      if (!is_string($row->venue->$key ?? '')) {
+        return false;
+      }
+    }
+    foreach ($row->production->attachments ?? [] as $attachment) {
+      if (!Production::validAttachment($attachment)) {
+        return false;
+      }
+    }
+    foreach ($row->production->versions ?? [] as $version) {
+      if (!CheckoutEvent::validVersion($version)) {
+        return false;
+      }
+    }
+    $places = $row->availableTickets ?? [];
+    if (!is_object($places) && !is_array($places)) {
+      return false;
+    }
+    foreach ($places as $amount) {
+      if (!is_int($amount) || $amount < 0 || $amount > 2147483647) {
+        return false;
+      }
+    }
+    foreach ($row->childEvents ?? [] as $child) {
+      if (!self::validRelations($child) || !self::listId($child->production->id ?? null)
+          || trim($child->title ?? '') === '') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  private static function listId($id) {
+    return (is_int($id) || is_string($id)) && (int) $id > 0 && (string) (int) $id === (string) $id;
+  }
+
+  private static function checkedList($events) {
+    if (!self::objectList($events)) {
       return null;
     }
     foreach ($events as $event) {
-      if (!is_object($event) || !is_numeric($event->id ?? null)
-          || !is_string($event->date ?? null) || !is_string($event->time ?? null)
-          || !is_string($event->title ?? null) || !is_numeric($event->production->id ?? null)
-          || !is_object($event->venue ?? null)) {
+      if (!self::listId($event->id ?? null)
+          || !self::listId($event->production->id ?? null)
+          || !is_object($event->venue ?? null) || !self::validRelations($event)
+          || trim($event->title ?? '') === '' || !self::validSchedule($event)) {
         return null;
       }
     }
-
     return self::convertList($events);
+  }
+
+  public static function validSchedule($event) {
+    return is_string($event->date ?? null) && preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $event->date, $d)
+        && checkdate((int) $d[2], (int) $d[3], (int) $d[1])
+        && is_string($event->time ?? null)
+        && preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,9})?)?$/D', $event->time);
   }
 
   public static function listForEventSerial($serialId) {
@@ -101,27 +177,18 @@ class Event {
             '/webservice/season/' . $espai->seasonId . '/events',
             ['productionId' => $productionId]);
 
-    if (!is_array($events)) {
-      return null;
-    }
-    foreach ($events as $event) {
-      if (!is_numeric($event->id ?? null) || !is_string($event->date ?? null)
-          || !is_string($event->time ?? null) || !is_object($event->venue ?? null)) {
-        return null;
-      }
-    }
-    return self::convertList($events);
+    return self::checkedList($events);
   }
 
   public static function listForVenue($venueId) {
     $espai = Espai::getInstance();
 
     $httpClient = HttpClient::getInstance($espai->baseUrl, $espai->apiKey);
-    $events = $httpClient->GET(
+    $events = $httpClient->getJson(
             '/webservice/season/' . $espai->seasonId . '/events',
             ['venueId' => $venueId]);
 
-    return self::convertList($events);
+    return self::checkedList($events);
   }
 
   public static function listForDate($date) {
@@ -148,7 +215,7 @@ class Event {
     $result = new Event();
 
     foreach ($event as $key => $value) {
-      if (property_exists($result, $key)) {
+      if ($value !== null && property_exists($result, $key)) {
         switch ($key) {
           case "production":
             $result->$key = Production::of($value);
@@ -209,10 +276,7 @@ final class CheckoutEvent {
         || !self::label($e->title ?? null) || !self::label($e->venue->name ?? null)
         || !self::label($e->venue->city ?? null)
         || !is_int($e->production->durationInMinutes ?? null) || $e->production->durationInMinutes < 0
-        || !is_string($e->date ?? null) || !preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $e->date, $d)
-        || !checkdate((int) $d[2], (int) $d[3], (int) $d[1])
-        || !is_string($e->time ?? null)
-        || !preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,9})?)?$/D', $e->time)) {
+        || !Event::validSchedule($e)) {
       return false;
     }
     return is_array($e->childEvents ?? []) && is_array($e->prices ?? []);
@@ -265,6 +329,33 @@ final class CheckoutEvent {
     return $result;
   }
 
+  // Lists may omit rates. If supplied, use the same category and price
+  // checks as ticket selection. Checkout always re-reads the current event.
+  public static function canBookFromList($event) {
+    if ($event->reservable !== true || ($event->status ?? 'NORMAL') !== 'NORMAL'
+        || !self::label($event->venue->name ?? null) || !self::label($event->venue->city ?? null)) {
+      return false;
+    }
+    $rates = self::rates($event->prices ?? []);
+    $labels = array_values(array_unique(array_column($rates, 'seatCategory')));
+    if (self::seats($event->availableTickets ?? null, $labels, $places) !== '') {
+      return false;
+    }
+    foreach ($event->childEvents ?? [] as $child) {
+      if ($child->mandatory && ($child->reservable !== true || ($child->status ?? 'NORMAL') !== 'NORMAL'
+          || self::seats($child->availableTickets ?? null, [], $childPlaces) !== '')) {
+        return false;
+      }
+    }
+    $categories = isset($event->prices) ? $labels : ['Sitzplatz', 'Rollstuhlplatz'];
+    foreach ($categories as $label) {
+      if (($places[$label] ?? 0) > 0) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   private static function filter($e) {
     $rates = self::rates($e->prices ?? []);
     $labels = array_values(array_unique(array_column($rates, 'seatCategory')));
@@ -282,7 +373,7 @@ final class CheckoutEvent {
     foreach ($e->childEvents ?? [] as $child) {
       $id = $child->id ?? null;
       if (!self::validId($id) || $id === $e->id || isset($seen[$id])
-          || !self::version($child->version ?? null) || !is_bool($child->mandatory ?? null) || !self::label($child->title ?? null)) {
+          || !self::validVersion($child->version ?? null) || !is_bool($child->mandatory ?? null) || !self::label($child->title ?? null)) {
         throw new \UnexpectedValueException();
       }
       $seen[$id] = true;
@@ -315,11 +406,14 @@ final class CheckoutEvent {
     }
   }
 
-  private static function version($version) {
+  public static function validVersion($version) {
     if (!isset($version)) {
       return true;
     }
     if (!is_object($version)) {
+      return false;
+    }
+    if (isset($version->id) && !is_numeric($version->id)) {
       return false;
     }
     foreach (['versionName', 'subtitles', 'spokenLanguage', 'mediaFormat'] as $name) {
@@ -340,7 +434,7 @@ final class CheckoutEvent {
       $client = HttpClient::getInstance($cfg->baseUrl, $cfg->apiKey);
       $base = '/webservice/season/' . $cfg->seasonId;
       $row = $client->getJson($base . '/events/' . $id);
-      if (!self::slot($row, (int) $id) || !self::version($row->version ?? null)
+      if (!self::slot($row, (int) $id) || !self::validVersion($row->version ?? null)
           || (isset($row->season->id) && $row->season->id !== (int) $cfg->seasonId)) {
         return $failure;
       }

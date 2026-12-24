@@ -63,6 +63,11 @@ class Production {
     return $result;
   }
 
+  public static function validAttachment($attachment) {
+    return is_object($attachment) && is_string($attachment->category ?? null)
+        && trim($attachment->category) !== '' && is_string($attachment->location ?? '');
+  }
+
   public static function of($production) {
     $result = new Production();
 
@@ -90,6 +95,9 @@ class Production {
           case 'attachments':
             $result->$key = [];
             foreach (is_array($value) ? $value : [] as $attachment) {
+              if (!self::validAttachment($attachment)) {
+                continue;
+              }
               $currentAttachment = Attachment::of($attachment);
               if (!isset($result->$key[$currentAttachment->category])) {
                 $result->$key[$currentAttachment->category] = [];
